@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% from "macros/cattle_avatar.html" import cattle_avatar %}
+{% from "macros/ui_components.html" import status_pill %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+    <div>
+      <h1 class="text-[28px] font-bold tracking-tight text-[#1D1D1F] leading-tight">Orders &amp; Payments</h1>
+      <p class="text-[14px] text-[#6E6E73] mt-1">Verify customer payments, confirm reservations, and track farm profit.</p>
+    </div>
+
+    <div class="apple-card px-5 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full {{ 'bg-[#FF9F0A]' if pnl.pending_count else 'bg-[#34C759]' }}"></span>
+        <div>
+          <div class="text-[10.5px] font-medium text-[#86868B] uppercase tracking-wide">Pending</div>
+          <div class="text-[14.5px] font-bold text-[#1D1D1F] tabular">{{ pnl.pending_count }} awaiting</div>
+        </div>
+      </div>
+      <div class="h-7 w-px bg-black/[0.07] hidden sm:block"></div>
+      <div>
+        <div class="text-[10.5px] font-medium text-[#86868B] uppercase tracking-wide">Revenue</div>
+        <div class="text-[14.5px] font-bold text-[#1D1D1F] tabular">৳{{ "{:,.0f}".format(pnl.revenue) }}</div>
+      </div>
+      <div class="h-7 w-px bg-black/[0.07] hidden sm:block"></div>
+      <div>
+        <div class="text-[10.5px] font-medium text-[#86868B] uppercase tracking-wide">Purchase Cost</div>
+        <div class="text-[14.5px] font-bold text-[#6E6E73] tabular">৳{{ "{:,.0f}".format(pnl.cost) }}</div>
+      </div>
+      <div class="h-7 w-px bg-black/[0.07] hidden sm:block"></div>
+      <div>
+        <div class="text-[10.5px] font-medium text-[#86868B] uppercase tracking-wide">Net Profit</div>
+        <div class="text-[14.5px] font-bold {{ 'text-[#15803D]' if pnl.net_profit >= 0 else 'text-[#B91C1C]' }} tabular">
+          {{ '+' if pnl.net_profit >= 0 else '' }}৳{{ "{:,.0f}".format(pnl.net_profit) }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-between gap-3">
+    <div class="segmented" data-filter-target="[data-order-row]" role="tablist">
+      <div class="segmented-indicator"></div>
+      <button class="segmented-btn active" data-value="all" role="tab">All Orders</button>
+      <button class="segmented-btn" data-value="Pending" role="tab">Pending</button>
+      <button class="segmented-btn" data-value="Confirmed" role="tab">Confirmed</button>
+      <button class="segmented-btn" data-value="Cancelled" role="tab">Cancelled</button>
+    </div>
+    <span class="text-[12.5px] text-[#86868B] tabular">{{ orders|length }} Orders</span>
+  </div>
+
+  <section class="apple-card overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="text-[11.5px] uppercase tracking-wider text-[#86868B] border-b border-black/[0.06]">
+          <th class="py-3.5 px-5 font-semibold">Order &amp; Customer</th>
+          <th class="py-3.5 px-4 font-semibold">Cattle</th>
+          <th class="py-3.5 px-4 font-semibold">Agreed Price</th>
+          <th class="py-3.5 px-4 font-semibold">Payment</th>
+          <th class="py-3.5 px-4 font-semibold">Order Status</th>
+          <th class="py-3.5 px-5 font-semibold text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-black/[0.05] text-[13.5px]">
+        {% for o in orders %}
+          <tr class="hover:bg-[#F5F5F7]/70 transition" data-order-row data-status="{{ o.order_status }}" data-search="{{ o.order_id }} {{ o.customer_name }} {{ o.tag_number }} {{ o.breed }}">
+            <td class="py-3.5 px-5">
+              <div class="font-semibold text-[#1D1D1F] tabular">#{{ o.order_id }} · {{ o.customer_name }}</div>
+              <div class="text-[12px] text-[#86868B] tabular">{{ o.customer_phone }} · {{ o.order_date }}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-11 h-10 shrink-0">{{ cattle_avatar(o.breed) }}</div>
+                <div>
+                  <div class="font-semibold text-[#1D1D1F]">{{ o.breed }}</div>
+                  <span class="pill pill-neutral tabular !text-[11px] !py-0.5 !px-2">{{ o.tag_number }}</span>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 tabular">
+              <div class="font-bold text-[#1D1D1F]">৳{{ "{:,.0f}".format(o.agreed_price) }}</div>
+              <div class="text-[11.5px] text-[#15803D] font-medium">Margin +৳{{ "{:,.0f}".format(o.agreed_price - o.purchase_price) }}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="flex flex-col items-start gap-1">
+                <span class="text-[12.5px] font-medium text-[#1D1D1F]">{{ o.payment_method }}</span>
+                {{ status_pill(o.payment_status) }}
+              </div>
+            </td>
+            <td class="py-3.5 px-4">{{ status_pill(o.order_status) }}</td>
+            <td class="py-3.5 px-5 text-right whitespace-nowrap">
+              {% if o.order_status == "Pending" %}
+                <div class="inline-flex items-center gap-1.5">
+                  <form method="post" action="/admin/orders/resolve">
+                    <input type="hidden" name="order_id" value="{{ o.order_id }}" />
+                    <input type="hidden" name="action" value="confirm" />
+                    <button type="submit" class="px-3 py-1.5 rounded-full bg-[#E8F8EE] hover:brightness-95 text-[#15803D] text-[12px] font-semibold border-0 cursor-pointer">Verify &amp; Confirm</button>
+                  </form>
+                  <form method="post" action="/admin/orders/resolve">
+                    <input type="hidden" name="order_id" value="{{ o.order_id }}" />
+                    <input type="hidden" name="action" value="cancel" />
+                    <button type="submit" class="px-3 py-1.5 rounded-full bg-[#FEE2E2] hover:brightness-95 text-[#B91C1C] text-[12px] font-semibold border-0 cursor-pointer">Cancel</button>
+                  </form>
+                </div>
+              {% else %}
+                <span class="text-[12px] text-[#86868B] font-medium">{{ 'Verified' if o.order_status == 'Confirmed' else 'Released' }}</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}
+
+{% block drawers %}
+  {% include "admin/drawers.html" %}
+  {% if toast %}<script>window.addEventListener('DOMContentLoaded', () => window.showToast({{ toast|tojson }}));</script>{% endif %}
+{% endblock %}

@@ -64,11 +64,7 @@
 
   document.addEventListener('click', (e) => {
     const openBtn = e.target.closest('[data-drawer-open]');
-    if (openBtn) {
-      e.preventDefault();
-      window.openDrawer(openBtn.getAttribute('data-drawer-open'));
-      return;
-    }
+    if (openBtn) { e.preventDefault(); window.openDrawer(openBtn.getAttribute('data-drawer-open')); return; }
 
     const editBtn = e.target.closest('[data-open-edit]');
     if (editBtn) {
@@ -99,41 +95,61 @@
       document.getElementById('wh-sparkline').innerHTML = buildSparkline(c.weights);
       const logs = c.health_logs || [];
       document.getElementById('wh-health-list').innerHTML = logs.length
-        ? logs.map(h => `
-            <div class="p-3.5 rounded-[14px] bg-[#F5F5F7] space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="text-[12.5px] font-semibold text-[#1D1D1F]">#${h.no} · ${h.type}</span>
-                <span class="text-[11.5px] text-[#86868B] tabular">${h.date}</span>
-              </div>
-              <div class="text-[12.5px] text-[#6E6E73]">${h.desc}</div>
-              <div class="text-[11px] text-[#86868B] tabular">Next checkup: ${h.next}</div>
-            </div>`).join('')
+        ? logs.map(h => `<div class="p-3.5 rounded-[14px] bg-[#F5F5F7] space-y-1"><div class="flex items-center justify-between"><span class="text-[12.5px] font-semibold text-[#1D1D1F]">#${h.no} · ${h.type}</span><span class="text-[11.5px] text-[#86868B] tabular">${h.date}</span></div><div class="text-[12.5px] text-[#6E6E73]">${h.desc}</div><div class="text-[11px] text-[#86868B] tabular">Next checkup: ${h.next}</div></div>`).join('')
         : '<div class="text-xs text-[#86868B]">No health logs recorded.</div>';
       window.openDrawer('drawer-weight-health');
       return;
     }
 
-    if (e.target.closest('[data-drawer-close]')) {
-      window.closeDrawer();
+    const restockBtn = e.target.closest('[data-open-restock]');
+    if (restockBtn) {
+      e.preventDefault();
+      const f = JSON.parse(restockBtn.getAttribute('data-open-restock'));
+      document.getElementById('restock-feed-id').value = f.feed_id;
+      document.getElementById('restock-title').textContent = `Restock ${f.feed_name}`;
+      document.getElementById('restock-current-qty').textContent = `${Math.round(f.stock_qty).toLocaleString('en-IN')} ${f.unit}`;
+      window.openDrawer('drawer-restock-feed');
       return;
     }
 
-    const toastBtn = e.target.closest('[data-toast]');
-    if (toastBtn) {
+    const assignBtn = e.target.closest('[data-open-assign-sheds]');
+    if (assignBtn) {
       e.preventDefault();
-      window.showToast(toastBtn.getAttribute('data-toast'));
+      const w = JSON.parse(assignBtn.getAttribute('data-open-assign-sheds'));
+      document.getElementById('assign-worker-id').value = w.user_id;
+      document.getElementById('assign-worker-title').textContent = `Assign Sheds · ${w.name}`;
+      document.querySelectorAll('[data-assign-shed-cb]').forEach(cb => {
+        cb.checked = (w.shed_ids || []).includes(Number(cb.value));
+      });
+      window.openDrawer('drawer-assign-sheds');
+      return;
     }
+
+    const custBtn = e.target.closest('[data-open-customer]');
+    if (custBtn) {
+      e.preventDefault();
+      const c = JSON.parse(custBtn.getAttribute('data-open-customer'));
+      document.getElementById('mc-id').value = c.user_id;
+      document.getElementById('mc-title').textContent = c.name;
+      document.getElementById('mc-sub').textContent = c.email;
+      document.getElementById('mc-name').value = c.name;
+      document.getElementById('mc-phone').value = c.phone;
+      document.getElementById('mc-status').value = c.status;
+      window.openDrawer('drawer-manage-customer');
+      return;
+    }
+
+    if (e.target.closest('[data-drawer-close]')) { window.closeDrawer(); return; }
+
+    const toastBtn = e.target.closest('[data-toast]');
+    if (toastBtn) { e.preventDefault(); window.showToast(toastBtn.getAttribute('data-toast')); }
   });
 
   const delBtn = document.getElementById('btn-delete-cattle');
   if (delBtn) {
     delBtn.addEventListener('click', () => {
-      if (!deleteArmed) {
-        deleteArmed = true;
-        delBtn.textContent = 'Confirm Delete?';
-      } else {
-        document.getElementById('form-delete-cattle').submit();
-      }
+      if (!deleteArmed) { deleteArmed = true; delBtn.textContent = 'Confirm Delete?'; }
+      else { document.getElementById('form-delete-cattle').submit(); }
     });
   }
 
@@ -142,10 +158,7 @@
 
   const mobileBtn = document.getElementById('btn-mobile-menu');
   if (mobileBtn) {
-    mobileBtn.addEventListener('click', () => {
-      sidebarEl.classList.add('open');
-      mobileBackdrop.classList.add('open');
-    });
+    mobileBtn.addEventListener('click', () => { sidebarEl.classList.add('open'); mobileBackdrop.classList.add('open'); });
   }
 
   const profileBtn = document.getElementById('btn-profile-menu');
@@ -159,59 +172,52 @@
     document.addEventListener('click', () => profilePop.classList.remove('open'));
   }
 
+  function filterItems(selector, statusVal, query) {
+    const q = (query || '').trim().toLowerCase();
+    document.querySelectorAll(selector).forEach((el) => {
+      const cStatus = el.getAttribute('data-status') || '';
+      const cHealth = el.getAttribute('data-health') || '';
+      const cText   = (el.getAttribute('data-search') || '').toLowerCase();
+      const okStatus = !statusVal || statusVal === 'all'
+        || (statusVal === 'Needs Checkup' ? cHealth === 'Needs Checkup' : cStatus === statusVal);
+      const okQuery = !q || cText.includes(q);
+      el.style.display = (okStatus && okQuery) ? '' : 'none';
+    });
+  }
+
   document.querySelectorAll('.segmented').forEach((seg) => {
     const indicator = seg.querySelector('.segmented-indicator');
     const buttons   = seg.querySelectorAll('.segmented-btn');
     const targetSel = seg.getAttribute('data-filter-target');
-
     const move = (btn) => {
       if (!indicator || !btn || btn.offsetWidth === 0) return;
       indicator.style.width = `${btn.offsetWidth}px`;
       indicator.style.transform = `translateX(${btn.offsetLeft - 3}px)`;
     };
-
     const initial = seg.querySelector('.segmented-btn.active') || buttons[0];
     requestAnimationFrame(() => move(initial));
-
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
         buttons.forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         move(btn);
-        if (targetSel) filterCards(targetSel, btn.dataset.value, document.getElementById('global-search')?.value || '');
+        if (targetSel) filterItems(targetSel, btn.dataset.value, document.getElementById('global-search')?.value || '');
       });
     });
-
     window.addEventListener('resize', () => move(seg.querySelector('.segmented-btn.active')));
   });
-
-  function filterCards(selector, statusVal, query) {
-    const q = (query || '').trim().toLowerCase();
-    document.querySelectorAll(selector).forEach((card) => {
-      const cStatus = card.getAttribute('data-status') || '';
-      const cHealth = card.getAttribute('data-health') || '';
-      const cText   = (card.getAttribute('data-search') || '').toLowerCase();
-      const okStatus = !statusVal || statusVal === 'all'
-        || (statusVal === 'Needs Checkup' ? cHealth === 'Needs Checkup' : cStatus === statusVal);
-      const okQuery = !q || cText.includes(q);
-      card.style.display = (okStatus && okQuery) ? '' : 'none';
-    });
-  }
 
   const searchInput = document.getElementById('global-search');
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
-      const activeSeg = document.querySelector('.segmented[data-filter-target] .segmented-btn.active');
-      const val = activeSeg ? activeSeg.dataset.value : 'all';
-      filterCards('[data-cattle-card]', val, e.target.value);
+      const seg = document.querySelector('.segmented[data-filter-target]');
+      const targetSel = seg ? seg.getAttribute('data-filter-target') : '[data-cattle-card]';
+      const activeBtn = seg ? seg.querySelector('.segmented-btn.active') : null;
+      filterItems(targetSel, activeBtn ? activeBtn.dataset.value : 'all', e.target.value);
     });
   }
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      window.closeDrawer();
-      closeMobileNav();
-      if (profilePop) profilePop.classList.remove('open');
-    }
+    if (e.key === 'Escape') { window.closeDrawer(); closeMobileNav(); if (profilePop) profilePop.classList.remove('open'); }
   });
 })();

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% from "macros/ui_components.html" import status_pill %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div>
+      <h1 class="text-[28px] font-bold tracking-tight text-[#1D1D1F] leading-tight">Staff &amp; Customers</h1>
+      <p class="text-[14px] text-[#6E6E73] mt-1">Manage farm worker accounts, shed assignments, and registered customers.</p>
+    </div>
+    <button class="btn-primary" data-drawer-open="drawer-add-worker">+ Add Worker</button>
+  </div>
+
+  <div class="inline-flex bg-[#F2F2F7] p-1 rounded-[11px] text-[12.5px]">
+    <a href="/admin/staff-customers?tab=workers" class="px-3.5 py-1.5 rounded-[8.5px] font-medium {{ 'bg-white text-[#1D1D1F] shadow-sm font-semibold' if active_tab == 'workers' else 'text-[#6E6E73]' }}">Workers ({{ workers|length }})</a>
+    <a href="/admin/staff-customers?tab=customers" class="px-3.5 py-1.5 rounded-[8.5px] font-medium {{ 'bg-white text-[#1D1D1F] shadow-sm font-semibold' if active_tab == 'customers' else 'text-[#6E6E73]' }}">Customers ({{ customers|length }})</a>
+  </div>
+
+  {% if active_tab == "workers" %}
+    <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      {% for w in workers %}
+        <article class="apple-card apple-card-interactive p-5 flex flex-col justify-between gap-4" data-cattle-card data-search="{{ w.name }} {{ w.email }} {{ w.phone }}">
+          <div class="space-y-4">
+            <div class="flex items-center gap-3.5">
+              <span class="w-11 h-11 rounded-full bg-[#1D1D1F] text-white text-[14px] font-bold flex items-center justify-center shrink-0">{{ w.initials }}</span>
+              <div class="min-w-0">
+                <h3 class="text-[16px] font-bold text-[#1D1D1F] truncate">{{ w.name }}</h3>
+                <div class="text-[12.5px] text-[#6E6E73] truncate">{{ w.email }}</div>
+              </div>
+            </div>
+            <div class="text-[12.5px] text-[#6E6E73] tabular">Phone: <span class="font-medium text-[#1D1D1F]">{{ w.phone }}</span></div>
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">Assigned Sheds</div>
+              <div class="flex flex-wrap gap-1.5">
+                {% for sname in w.shed_names %}
+                  <span class="pill pill-blue">{{ sname }}</span>
+                {% else %}
+                  <span class="pill pill-neutral">Unassigned</span>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-black/[0.05]">
+            <button type="button" class="btn-secondary w-full" data-open-assign-sheds='{{ w|tojson|forceescape }}'>Assign Sheds</button>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+  {% else %}
+    <section class="apple-card overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="text-[11.5px] uppercase tracking-wider text-[#86868B] border-b border-black/[0.06]">
+            <th class="py-3.5 px-5 font-semibold">Customer</th>
+            <th class="py-3.5 px-4 font-semibold">Phone</th>
+            <th class="py-3.5 px-4 font-semibold">Orders</th>
+            <th class="py-3.5 px-4 font-semibold">Total Spend</th>
+            <th class="py-3.5 px-4 font-semibold">Account Status</th>
+            <th class="py-3.5 px-5 font-semibold text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-black/[0.05] text-[13.5px]">
+          {% for c in customers %}
+            <tr class="hover:bg-[#F5F5F7]/70 transition" data-cattle-card data-search="{{ c.name }} {{ c.email }} {{ c.phone }}">
+              <td class="py-3.5 px-5">
+                <div class="flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-full bg-[#F2F2F7] text-[#1D1D1F] text-[12px] font-bold flex items-center justify-center">{{ c.initials }}</span>
+                  <div>
+                    <div class="font-semibold text-[#1D1D1F]">{{ c.name }}</div>
+                    <div class="text-[12px] text-[#86868B]">{{ c.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3.5 px-4 text-[#6E6E73] tabular">{{ c.phone }}</td>
+              <td class="py-3.5 px-4 font-semibold text-[#1D1D1F] tabular">{{ c.orders }}</td>
+              <td class="py-3.5 px-4 font-semibold text-[#1D1D1F] tabular">৳{{ "{:,.0f}".format(c.spend) }}</td>
+              <td class="py-3.5 px-4">{{ status_pill(c.status) }}</td>
+              <td class="py-3.5 px-5 text-right">
+                <button type="button" class="btn-secondary !py-1.5 !px-3.5 !text-[12px]" data-open-customer='{{ c|tojson|forceescape }}'>Manage</button>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block drawers %}
+<aside id="drawer-add-worker" class="drawer-panel" role="dialog" aria-modal="true">
+  <div class="px-6 py-5 border-b border-black/5 flex items-center justify-between">
+    <div><h3 class="text-[17px] font-semibold text-[#1D1D1F]">Create Worker Account</h3><p class="text-[12.5px] text-[#6E6E73] mt-0.5">Add staff member and assign sheds</p></div>
+    <button type="button" class="w-8 h-8 rounded-full bg-[#F2F2F7] flex items-center justify-center text-[#6E6E73] border-0 cursor-pointer" data-drawer-close>✕</button>
+  </div>
+  <form id="form-add-worker" method="post" action="/admin/workers/add" class="p-6 space-y-4 overflow-y-auto flex-1">
+    <div><label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Full Name</label><input name="name" type="text" required placeholder="Sohel Rana" class="apple-input w-full px-3.5 py-2.5" /></div>
+    <div class="grid grid-cols-2 gap-3.5">
+      <div><label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Email</label><input name="email" type="email" required placeholder="sohel@farm.com" class="apple-input w-full px-3.5 py-2.5" /></div>
+      <div><label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Phone</label><input name="phone" type="tel" required placeholder="01711-000019" class="apple-input w-full px-3.5 py-2.5 tabular" /></div>
+    </div>
+    <div>
+      <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1.5">Assign Sheds</label>
+      <div class="space-y-2">
+        {% for s in sheds %}
+          <label class="flex items-center gap-3 p-3 rounded-[12px] bg-[#F5F5F7] cursor-pointer text-[13px] font-medium">
+            <input type="checkbox" name="shed_ids" value="{{ s.shed_id }}" class="accent-[#0071E3] w-4 h-4 rounded" />
+            <span>{{ s.shed_name }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+  </form>
+  <div class="px-6 py-4 border-t border-black/5 flex justify-end gap-2.5">
+    <button type="button" class="btn-secondary" data-drawer-close>Cancel</button>
+    <button type="submit" form="form-add-worker" class="btn-primary">Create Worker</button>
+  </div>
+</aside>
+
+<aside id="drawer-assign-sheds" class="drawer-panel" role="dialog" aria-modal="true">
+  <div class="px-6 py-5 border-b border-black/5 flex items-center justify-between">
+    <div><h3 id="assign-worker-title" class="text-[17px] font-semibold text-[#1D1D1F]">Assign Sheds</h3><p class="text-[12.5px] text-[#6E6E73] mt-0.5">Select sheds managed by this worker</p></div>
+    <button type="button" class="w-8 h-8 rounded-full bg-[#F2F2F7] flex items-center justify-center text-[#6E6E73] border-0 cursor-pointer" data-drawer-close>✕</button>
+  </div>
+  <form id="form-assign-sheds" method="post" action="/admin/workers/assign-sheds" class="p-6 space-y-2.5 flex-1">
+    <input type="hidden" name="worker_id" id="assign-worker-id" />
+    {% for s in sheds %}
+      <label class="flex items-center gap-3 p-3.5 rounded-[14px] bg-[#F5F5F7] cursor-pointer text-[13.5px] font-medium">
+        <input type="checkbox" name="shed_ids" value="{{ s.shed_id }}" data-assign-shed-cb class="accent-[#0071E3] w-4 h-4 rounded" />
+        <span>{{ s.shed_name }}</span>
+      </label>
+    {% endfor %}
+  </form>
+  <div class="px-6 py-4 border-t border-black/5 flex justify-end gap-2.5">
+    <button type="button" class="btn-secondary" data-drawer-close>Cancel</button>
+    <button type="submit" form="form-assign-sheds" class="btn-primary">Save Assignments</button>
+  </div>
+</aside>
+
+<aside id="drawer-manage-customer" class="drawer-panel" role="dialog" aria-modal="true">
+  <div class="px-6 py-5 border-b border-black/5 flex items-center justify-between">
+    <div><h3 id="mc-title" class="text-[17px] font-semibold text-[#1D1D1F]">Manage Customer</h3><p id="mc-sub" class="text-[12.5px] text-[#6E6E73] mt-0.5">Update contact details or status</p></div>
+    <button type="button" class="w-8 h-8 rounded-full bg-[#F2F2F7] flex items-center justify-center text-[#6E6E73] border-0 cursor-pointer" data-drawer-close>✕</button>
+  </div>
+  <form id="form-manage-customer" method="post" action="/admin/customers/edit" class="p-6 space-y-4 flex-1">
+    <input type="hidden" name="customer_id" id="mc-id" />
+    <div><label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Full Name</label><input name="name" id="mc-name" type="text" required class="apple-input w-full px-3.5 py-2.5" /></div>
+    <div><label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Phone</label><input name="phone" id="mc-phone" type="tel" required class="apple-input w-full px-3.5 py-2.5 tabular" /></div>
+    <div><label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Account Status</label><select name="status" id="mc-status" class="apple-input w-full px-3.5 py-2.5"><option value="Active">Active</option><option value="Suspended">Suspended</option></select></div>
+  </form>
+  <div class="px-6 py-4 border-t border-black/5 flex justify-end gap-2.5">
+    <button type="button" class="btn-secondary" data-drawer-close>Cancel</button>
+    <button type="submit" form="form-manage-customer" class="btn-primary">Save Customer</button>
+  </div>
+</aside>
+{% if toast %}<script>window.addEventListener('DOMContentLoaded', () => window.showToast({{ toast|tojson }}));</script>{% endif %}
+{% endblock %}

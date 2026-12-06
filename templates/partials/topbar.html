@@ -9,25 +9,18 @@
       <svg class="w-4 h-4 text-[#86868B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
       </svg>
-      <input id="global-search" type="search" placeholder="Search tag, breed, shed..." class="apple-input w-full pl-10 pr-4 py-2" aria-label="Global search" />
+      <input id="global-search" type="search" placeholder="Search tag, breed, order, person..." class="apple-input w-full pl-10 pr-4 py-2" aria-label="Global search" />
     </div>
   </div>
 
   <div class="flex items-center gap-3">
-    {% if user.role == "Admin" %}
+    {% if active_nav == "feed-pricing" %}
+      <button class="btn-primary" data-drawer-open="drawer-add-feed">+ Add Feed</button>
+    {% elif active_nav == "staff-customers" %}
+      <button class="btn-primary" data-drawer-open="drawer-add-worker">+ Add Worker</button>
+    {% elif user.role == "Admin" %}
       <button class="btn-primary" data-drawer-open="drawer-add-cattle">+ Add Cattle</button>
-    {% elif user.role == "Worker" %}
-      <button class="btn-primary" data-toast="Daily Feed & Weight log coming soon">+ Daily Log</button>
-    {% else %}
-      <a href="#" data-toast="My Orders screen coming soon" class="btn-primary">My Orders</a>
     {% endif %}
-
-    <button class="relative w-9 h-9 rounded-full bg-[#F2F2F7] hover:bg-[#EAEAEF] flex items-center justify-center text-[#1D1D1F] border-0 cursor-pointer" data-toast="2 payments awaiting verification · 1 cattle needs checkup" aria-label="Notifications">
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-      </svg>
-      <span class="w-2 h-2 rounded-full bg-[#FF3B30] absolute top-2 right-2 ring-2 ring-white"></span>
-    </button>
 
     <div class="relative">
       <button id="btn-profile-menu" class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-[#F2F2F7] hover:bg-[#EAEAEF] border-0 cursor-pointer" aria-haspopup="true" aria-expanded="false">
