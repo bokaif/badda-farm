@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6">
+  <header class="flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-[12px] bg-[#0071E3] text-white flex items-center justify-center shadow-sm">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 5c0 3 2 5 5 5h6c3 0 5-2 5-5" />
+          <path d="M7 10l1.5 8.5a2 2 0 0 0 2 1.5h3a2 2 0 0 0 2-1.5L17 10" />
+          <circle cx="10" cy="14" r="0.8" fill="currentColor" />
+          <circle cx="14" cy="14" r="0.8" fill="currentColor" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-[22px] font-bold tracking-tight text-[#1D1D1F] leading-tight">Badda Farm</h1>
+        <p class="text-[13px] text-[#6E6E73]">Cattle farm management &amp; marketplace</p>
+      </div>
+    </div>
+    <span class="pill pill-blue">UI Preview</span>
+  </header>
+
+  <section class="apple-card p-6 sm:p-8 space-y-4">
+    <h2 class="text-[18px] font-semibold text-[#1D1D1F]">Starter Template</h2>
+    <p class="text-[14px] text-[#6E6E73] leading-relaxed">
+      Base Jinja2 shell and design tokens are ready. Portals for farm management, daily worker logs, and customer cattle browsing will be added next.
+    </p>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+      <div class="p-4 rounded-[14px] bg-[#F5F5F7]">
+        <div class="text-[13.5px] font-semibold text-[#1D1D1F]">Admin Workspace</div>
+        <div class="text-[12px] text-[#86868B] mt-1">Herd, sheds, feed &amp; orders</div>
+      </div>
+      <div class="p-4 rounded-[14px] bg-[#F5F5F7]">
+        <div class="text-[13.5px] font-semibold text-[#1D1D1F]">Worker Workspace</div>
+        <div class="text-[12px] text-[#86868B] mt-1">Daily feed, weight &amp; health logs</div>
+      </div>
+      <div class="p-4 rounded-[14px] bg-[#F5F5F7]">
+        <div class="text-[13.5px] font-semibold text-[#1D1D1F]">Customer Portal</div>
+        <div class="text-[12px] text-[#86868B] mt-1">Cattle catalog &amp; reservations</div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
