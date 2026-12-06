@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% from "macros/ui_components.html" import cattle_card %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+    <div>
+      <h1 class="text-[28px] font-bold tracking-tight text-[#1D1D1F] leading-tight">Overview</h1>
+      <p class="text-[14px] text-[#6E6E73] mt-1">Farm operations, live herd registry, and shed capacity.</p>
+    </div>
+
+    <div class="apple-card px-5 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-[#34C759]"></span>
+        <div>
+          <div class="text-[10.5px] font-medium text-[#86868B] uppercase tracking-wide">Available Herd</div>
+          <div class="text-[14.5px] font-bold text-[#1D1D1F] tabular">
+            {{ metrics.available_count }} <span class="font-medium text-[#86868B] text-[12px]">/ {{ metrics.active_count }} active</span>
+          </div>
+        </div>
+      </div>
+      <div class="h-7 w-px bg-black/[0.07] hidden sm:block"></div>
+      <div>
+        <div class="text-[10.5px] font-medium text-[#86868B] uppercase tracking-wide">Confirmed Sales</div>
+        <div class="text-[14.5px] font-bold text-[#1D1D1F] tabular">৳{{ "{:,.0f}".format(metrics.confirmed_revenue) }}</div>
+      </div>
+      <div class="h-7 w-px bg-black/[0.07] hidden sm:block"></div>
+      <div>
+        <div class="text-[10.5px] font-medium text-[#86868B] uppercase tracking-wide">Net Profit</div>
+        <div class="text-[14.5px] font-bold text-[#15803D] tabular">+৳{{ "{:,.0f}".format(metrics.net_profit) }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+    <section class="xl:col-span-8 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-[18px] font-semibold tracking-tight text-[#1D1D1F]">Herd Inventory</h2>
+          <span class="pill pill-neutral tabular">{{ cattle|length }}</span>
+        </div>
+
+        <div class="segmented" data-filter-target="[data-cattle-card]" role="tablist">
+          <div class="segmented-indicator"></div>
+          <button class="segmented-btn active" data-value="all" role="tab">All</button>
+          <button class="segmented-btn" data-value="Available" role="tab">Available</button>
+          <button class="segmented-btn" data-value="Reserved" role="tab">Reserved</button>
+          <button class="segmented-btn" data-value="Needs Checkup" role="tab">Medical</button>
+          <button class="segmented-btn" data-value="Sold" role="tab">Sold</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {% for c in cattle %}
+          {{ cattle_card(c, user.role) }}
+        {% endfor %}
+      </div>
+    </section>
+
+    <aside class="xl:col-span-4 space-y-6">
+      <section class="apple-card p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[16px] font-semibold text-[#1D1D1F]">Shed Monitor</h2>
+          <a href="/admin/cattle-sheds" class="text-[12.5px] font-semibold text-[#0071E3] hover:underline">Manage</a>
+        </div>
+
+        <div class="space-y-3">
+          {% for s in sheds %}
+            <a href="/admin/cattle-sheds?shed_id={{ s.shed_id }}" class="block p-3.5 rounded-[14px] bg-[#F5F5F7] hover:bg-[#EFEFF4] transition">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-[13.5px] font-semibold text-[#1D1D1F] truncate">{{ s.shed_name }}</div>
+                <span class="pill {{ 'pill-amber' if s.occupancy_pct >= 85 else 'pill-blue' }} tabular">{{ s.occupied }}/{{ s.capacity }}</span>
+              </div>
+              <div class="flex items-center justify-between mt-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-white text-[#1D1D1F] text-[10.5px] font-bold flex items-center justify-center shadow-sm">{{ s.worker_initials }}</span>
+                  <span class="text-[12px] text-[#6E6E73]">{{ s.worker_name }}</span>
+                </div>
+                <span class="text-[11px] text-[#86868B]">{{ s.location }}</span>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+
+        <div class="pt-2 border-t border-black/[0.05]">
+          <div class="flex items-center justify-between text-[11.5px] text-[#6E6E73] mb-1.5">
+            <span>Total Occupancy</span>
+            <span class="font-semibold text-[#1D1D1F] tabular">{{ metrics.total_occupied }} / {{ metrics.total_capacity }}</span>
+          </div>
+          <div class="h-2 rounded-full bg-[#F2F2F7] overflow-hidden flex gap-0.5">
+            {% for s in sheds %}
+              {% set w = (s.occupied / metrics.total_capacity * 100) if metrics.total_capacity else 0 %}
+              <div style="width: {{ '%.1f'|format(w) }}%; background: {{ s.bar_color }};" class="h-full rounded-full"></div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="apple-card p-5 space-y-4">
+        {% set done_cnt = pending_actions|selectattr('done')|list|length %}
+        {% set total_cnt = pending_actions|length %}
+        <div class="flex items-center justify-between">
+          <h2 class="text-[16px] font-semibold text-[#1D1D1F]">Pending Actions</h2>
+          <span class="text-[12px] font-medium text-[#86868B] tabular">{{ done_cnt }} of {{ total_cnt }} done</span>
+        </div>
+
+        <div class="space-y-2.5">
+          {% for a in pending_actions %}
+            <div class="p-3 rounded-[14px] bg-[#F5F5F7] flex items-center gap-3">
+              <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 {{ 'bg-[#0071E3] text-white' if a.done else 'bg-white ring-1 ring-black/15' }}">
+                {% if a.done %}
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                {% endif %}
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="text-[13px] font-medium {{ 'line-through text-[#86868B]' if a.done else 'text-[#1D1D1F]' }} truncate">{{ a.label }}</div>
+                <div class="text-[11px] text-[#86868B]">{{ a.sub }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="h-1.5 rounded-full bg-[#F2F2F7] overflow-hidden">
+          <div class="h-full rounded-full bg-[#0071E3]" style="width: {{ (done_cnt / total_cnt * 100)|int if total_cnt else 0 }}%"></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block drawers %}
+  {% include "admin/drawers.html" %}
+  {% if toast %}
+    <script>window.addEventListener('DOMContentLoaded', () => window.showToast({{ toast|tojson }}));</script>
+  {% endif %}
+{% endblock %}

@@ -1,6 +1,7 @@
 (() => {
   let activeDrawer = null;
   let toastTimer = null;
+  let deleteArmed = false;
 
   const drawerBackdrop = document.getElementById('drawer-backdrop');
   const mobileBackdrop = document.getElementById('mobile-nav-backdrop');
@@ -19,6 +20,7 @@
   window.openDrawer = (drawerId) => {
     const panel = document.getElementById(drawerId);
     if (!panel || !drawerBackdrop) return;
+    if (activeDrawer) activeDrawer.classList.remove('open');
     activeDrawer = panel;
     drawerBackdrop.classList.add('open');
     panel.classList.add('open');
@@ -28,11 +30,36 @@
     if (activeDrawer) activeDrawer.classList.remove('open');
     if (drawerBackdrop) drawerBackdrop.classList.remove('open');
     activeDrawer = null;
+    deleteArmed = false;
+    const delBtn = document.getElementById('btn-delete-cattle');
+    if (delBtn) delBtn.textContent = 'Delete';
   };
 
   function closeMobileNav() {
     if (sidebarEl) sidebarEl.classList.remove('open');
     if (mobileBackdrop) mobileBackdrop.classList.remove('open');
+  }
+
+  function buildSparkline(weights) {
+    if (!weights || !weights.length) return '<div class="text-xs text-[#86868B] p-3">No weight readings yet.</div>';
+    const W = 380, H = 96, padX = 18, padY = 16;
+    const vals = weights.map(w => Number(w.val));
+    const minV = Math.min(...vals) - 4, maxV = Math.max(...vals) + 4;
+    const span = Math.max(1, maxV - minV);
+    const pts = weights.map((w, i) => ({
+      x: weights.length === 1 ? W / 2 : padX + (i / (weights.length - 1)) * (W - padX * 2),
+      y: H - padY - ((Number(w.val) - minV) / span) * (H - padY * 2),
+      val: w.val
+    }));
+    const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+    const areaD = `${pathD} L ${pts[pts.length - 1].x.toFixed(1)} ${H - 4} L ${pts[0].x.toFixed(1)} ${H - 4} Z`;
+    return `
+      <svg viewBox="0 0 ${W} ${H}" class="w-full h-24 overflow-visible">
+        <defs><linearGradient id="wtGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0071E3" stop-opacity="0.22"/><stop offset="100%" stop-color="#0071E3" stop-opacity="0"/></linearGradient></defs>
+        <path d="${areaD}" fill="url(#wtGrad)"/>
+        <path d="${pathD}" fill="none" stroke="#0071E3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        ${pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#fff" stroke="#0071E3" stroke-width="2.2"/><text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1D1D1F">${p.val} kg</text>`).join('')}
+      </svg>`;
   }
 
   document.addEventListener('click', (e) => {
@@ -42,16 +69,73 @@
       window.openDrawer(openBtn.getAttribute('data-drawer-open'));
       return;
     }
+
+    const editBtn = e.target.closest('[data-open-edit]');
+    if (editBtn) {
+      e.preventDefault();
+      const c = JSON.parse(editBtn.getAttribute('data-open-edit'));
+      document.getElementById('edit-id').value = c.cattle_id;
+      document.getElementById('delete-cattle-id').value = c.cattle_id;
+      document.getElementById('edit-cattle-sub').textContent = `${c.tag_number} · Seller: ${c.seller_name}`;
+      document.getElementById('edit-tag').value = c.tag_number;
+      document.getElementById('edit-breed').value = c.breed;
+      document.getElementById('edit-shed').value = String(c.shed_id);
+      document.getElementById('edit-avail').value = c.availability_status;
+      document.getElementById('edit-health').value = c.health_status;
+      document.getElementById('edit-sprice').value = Math.round(c.selling_price);
+      document.getElementById('edit-est-val').textContent = '৳' + Math.round(c.estimated_price).toLocaleString('en-IN');
+      window.openDrawer('drawer-edit-cattle');
+      return;
+    }
+
+    const whBtn = e.target.closest('[data-open-wh]');
+    if (whBtn) {
+      e.preventDefault();
+      const c = JSON.parse(whBtn.getAttribute('data-open-wh'));
+      document.getElementById('wh-title').textContent = `${c.breed} · ${c.tag_number}`;
+      document.getElementById('wh-sub').textContent = `${c.shed_name} · Live weight ${c.live_weight} kg`;
+      document.getElementById('wh-cattle-id').value = c.cattle_id;
+      document.getElementById('wh-weight-in').value = Math.round(c.live_weight) + 4;
+      document.getElementById('wh-sparkline').innerHTML = buildSparkline(c.weights);
+      const logs = c.health_logs || [];
+      document.getElementById('wh-health-list').innerHTML = logs.length
+        ? logs.map(h => `
+            <div class="p-3.5 rounded-[14px] bg-[#F5F5F7] space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[12.5px] font-semibold text-[#1D1D1F]">#${h.no} · ${h.type}</span>
+                <span class="text-[11.5px] text-[#86868B] tabular">${h.date}</span>
+              </div>
+              <div class="text-[12.5px] text-[#6E6E73]">${h.desc}</div>
+              <div class="text-[11px] text-[#86868B] tabular">Next checkup: ${h.next}</div>
+            </div>`).join('')
+        : '<div class="text-xs text-[#86868B]">No health logs recorded.</div>';
+      window.openDrawer('drawer-weight-health');
+      return;
+    }
+
     if (e.target.closest('[data-drawer-close]')) {
       window.closeDrawer();
       return;
     }
+
     const toastBtn = e.target.closest('[data-toast]');
     if (toastBtn) {
       e.preventDefault();
       window.showToast(toastBtn.getAttribute('data-toast'));
     }
   });
+
+  const delBtn = document.getElementById('btn-delete-cattle');
+  if (delBtn) {
+    delBtn.addEventListener('click', () => {
+      if (!deleteArmed) {
+        deleteArmed = true;
+        delBtn.textContent = 'Confirm Delete?';
+      } else {
+        document.getElementById('form-delete-cattle').submit();
+      }
+    });
+  }
 
   if (drawerBackdrop) drawerBackdrop.addEventListener('click', window.closeDrawer);
   if (mobileBackdrop) mobileBackdrop.addEventListener('click', closeMobileNav);
@@ -81,7 +165,7 @@
     const targetSel = seg.getAttribute('data-filter-target');
 
     const move = (btn) => {
-      if (!indicator || !btn) return;
+      if (!indicator || !btn || btn.offsetWidth === 0) return;
       indicator.style.width = `${btn.offsetWidth}px`;
       indicator.style.transform = `translateX(${btn.offsetLeft - 3}px)`;
     };
