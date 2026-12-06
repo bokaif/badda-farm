@@ -12,8 +12,26 @@
   <link rel="stylesheet" href="/static/css/app.css" />
 </head>
 <body>
-  <main class="p-6 sm:p-10 max-w-[1120px] w-full mx-auto">
-    {% block content %}{% endblock %}
-  </main>
+  <div id="mobile-nav-backdrop" class="drawer-backdrop lg:hidden"></div>
+
+  <div class="app-shell">
+    {% include "partials/sidebar.html" %}
+    <div class="app-main-col">
+      {% include "partials/topbar.html" %}
+      <main class="p-6 sm:p-7 max-w-[1360px] w-full mx-auto">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  {% block drawers %}{% endblock %}
+
+  <div id="apple-toast" class="apple-toast" role="status" aria-live="polite">
+    <span class="w-2 h-2 rounded-full bg-[#34C759]"></span>
+    <span id="apple-toast-text">Done</span>
+  </div>
+
+  <script src="/static/js/ui.js"></script>
 </body>
 </html>

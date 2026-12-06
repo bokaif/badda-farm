@@ -1,0 +1,51 @@
+<header class="app-topbar">
+  <div class="flex items-center gap-3 flex-1 max-w-md">
+    <button id="btn-mobile-menu" class="lg:hidden btn-secondary !p-2" aria-label="Open Navigation">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
+      </svg>
+    </button>
+    <div class="relative flex-1">
+      <svg class="w-4 h-4 text-[#86868B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input id="global-search" type="search" placeholder="Search breed, tag, shed..." class="apple-input w-full pl-10 pr-4 py-2" aria-label="Global search" />
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3">
+    {% if user.role == "Admin" %}
+      <button class="btn-primary" data-drawer-open="demo-drawer">+ Add Cattle</button>
+    {% elif user.role == "Worker" %}
+      <button class="btn-primary" data-drawer-open="demo-drawer">+ Daily Log</button>
+    {% else %}
+      <a href="#" data-toast="My Orders screen coming next" class="btn-primary">My Orders</a>
+    {% endif %}
+
+    <button class="relative w-9 h-9 rounded-full bg-[#F2F2F7] hover:bg-[#EAEAEF] flex items-center justify-center text-[#1D1D1F] border-0 cursor-pointer" data-toast="2 payments awaiting verification" aria-label="Notifications">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+      <span class="w-2 h-2 rounded-full bg-[#FF3B30] absolute top-2 right-2 ring-2 ring-white"></span>
+    </button>
+
+    <div class="relative">
+      <button id="btn-profile-menu" class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-[#F2F2F7] hover:bg-[#EAEAEF] border-0 cursor-pointer" aria-haspopup="true" aria-expanded="false">
+        <span class="w-7 h-7 rounded-full bg-[#1D1D1F] text-white text-xs font-semibold flex items-center justify-center">{{ user.initials }}</span>
+        <span class="hidden sm:flex flex-col text-left leading-tight">
+          <span class="text-[12.5px] font-semibold text-[#1D1D1F]">{{ user.name }}</span>
+          <span class="text-[10.5px] font-medium text-[#0071E3]">{{ user.role }}</span>
+        </span>
+      </button>
+
+      <div id="profile-popover" class="popover-menu" role="menu">
+        <div class="px-3 py-2 border-b border-black/5 text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">Preview Role</div>
+        <div class="py-1 space-y-0.5">
+          <a href="/switch-role/Admin" class="block px-3 py-2 rounded-lg text-[13px] font-medium text-[#1D1D1F] hover:bg-[#F2F2F7]">Admin</a>
+          <a href="/switch-role/Worker" class="block px-3 py-2 rounded-lg text-[13px] font-medium text-[#1D1D1F] hover:bg-[#F2F2F7]">Worker</a>
+          <a href="/switch-role/Customer" class="block px-3 py-2 rounded-lg text-[13px] font-medium text-[#1D1D1F] hover:bg-[#F2F2F7]">Customer</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

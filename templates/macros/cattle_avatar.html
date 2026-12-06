@@ -1,0 +1,71 @@
+{% macro cattle_avatar(breed, css_class="w-full h-full") %}
+  {% set b = (breed or "")|lower %}
+  {% if "brahman" in b %}
+    {% set p = {"hi":"#FFFFFF","l1":"#F1F5F9","l2":"#E2E8F0","m1":"#CBD5E1","m2":"#B0BEC5","d1":"#94A3B8","d2":"#78889B","p3":"#F1F5F9","p4":"#E2E8F0","p11":"#CBD5E1","p12":"#94A3B8","hp":"#F1F5F9","horn":"#CBD5E1","muzzle":"#64748B","hoof":"#334155"} %}
+  {% elif "friesian" in b or "holstein" in b %}
+    {% set p = {"hi":"#FFFFFF","l1":"#F8FAFC","l2":"#E9EEF5","m1":"#DCE3EC","m2":"#CBD5E1","d1":"#B0BCCB","d2":"#94A3B8","p3":"#334155","p4":"#1E293B","p11":"#334155","p12":"#1E293B","hp":"#334155","horn":"#E2E8F0","muzzle":"#D9A5A5","hoof":"#1E293B"} %}
+  {% elif "golden" in b or "tan" in b or "local" in b %}
+    {% set p = {"hi":"#E8BC85","l1":"#DDA86B","l2":"#CD9354","m1":"#BA7E41","m2":"#A26931","d1":"#895524","d2":"#6F421A","p3":"#DDA86B","p4":"#CD9354","p11":"#BA7E41","p12":"#895524","hp":"#DDA86B","horn":"#EFE4D2","muzzle":"#6D4B3B","hoof":"#3A281D"} %}
+  {% elif "angus" in b or "black" in b %}
+    {% set p = {"hi":"#64748B","l1":"#526075","l2":"#424E61","m1":"#333D4D","m2":"#262E3B","d1":"#1B222C","d2":"#11161D","p3":"#526075","p4":"#424E61","p11":"#333D4D","p12":"#1B222C","hp":"#526075","horn":"#94A3B8","muzzle":"#2A3342","hoof":"#090C10"} %}
+  {% else %}
+    {% set p = {"hi":"#CA815C","l1":"#B86E4A","l2":"#A55E3D","m1":"#924F31","m2":"#7D4127","d1":"#69341E","d2":"#552816","p3":"#B86E4A","p4":"#A55E3D","p11":"#924F31","p12":"#69341E","hp":"#B86E4A","horn":"#E5DCCB","muzzle":"#5A3427","hoof":"#2C221E"} %}
+  {% endif %}
+  <svg viewBox="0 0 180 154" class="{{ css_class }}" aria-hidden="true">
+    <polygon points="90,10 156,46 156,114 90,148 24,114 24,46" fill="#F1F4F8" />
+    <polygon points="90,10 156,46 90,82 24,46" fill="#F7F9FC" opacity="0.65" />
+    <ellipse cx="88" cy="123" rx="45" ry="11" fill="rgba(15, 23, 42, 0.09)" />
+
+    <polygon points="46,56 38,71 42,74 48,60" fill="{{ p.m2 }}" stroke="{{ p.m2 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="38,71 36,92 40,92 42,74" fill="{{ p.d1 }}" stroke="{{ p.d1 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="35,91 41,91 37,102" fill="{{ p.hoof }}" stroke="{{ p.hoof }}" stroke-width="0.55" stroke-linejoin="round" />
+
+    <polygon points="56,84 65,86 64,104 58,103" fill="{{ p.d1 }}" stroke="{{ p.d1 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="58,103 64,104 62,116 57,116" fill="{{ p.d2 }}" stroke="{{ p.d2 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="56,116 63,116 63,120 55,120" fill="{{ p.hoof }}" stroke="{{ p.hoof }}" stroke-width="0.55" stroke-linejoin="round" />
+
+    <polygon points="104,84 114,85 115,103 108,103" fill="{{ p.d1 }}" stroke="{{ p.d1 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="108,103 115,103 116,117 110,117" fill="{{ p.d2 }}" stroke="{{ p.d2 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="109,117 117,117 117,121 109,121" fill="{{ p.hoof }}" stroke="{{ p.hoof }}" stroke-width="0.55" stroke-linejoin="round" />
+
+    <polygon points="46,82 57,86 52,104 44,101" fill="{{ p.m1 }}" stroke="{{ p.m1 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="44,101 52,104 52,119 46,119" fill="{{ p.m2 }}" stroke="{{ p.m2 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="45,119 53,119 54,124 45,124" fill="{{ p.hoof }}" stroke="{{ p.hoof }}" stroke-width="0.55" stroke-linejoin="round" />
+
+    <polygon points="94,85 106,87 104,106 96,105" fill="{{ p.l2 }}" stroke="{{ p.l2 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="96,105 104,106 105,122 98,122" fill="{{ p.m1 }}" stroke="{{ p.m1 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="97,122 106,122 107,127 97,127" fill="{{ p.hoof }}" stroke="{{ p.hoof }}" stroke-width="0.55" stroke-linejoin="round" />
+
+    <polygon points="46,56 68,54 64,69" fill="{{ p.l1 }}" stroke="{{ p.l1 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="46,56 64,69 43,71" fill="{{ p.m1 }}" stroke="{{ p.m1 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="68,54 92,50 86,67" fill="{{ p.p3 }}" stroke="{{ p.p3 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="68,54 86,67 64,69" fill="{{ p.p4 }}" stroke="{{ p.p4 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="92,50 105,46 105,66" fill="{{ p.hi }}" stroke="{{ p.hi }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="92,50 105,66 86,67" fill="{{ p.l2 }}" stroke="{{ p.l2 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="105,46 119,52 119,68" fill="{{ p.l1 }}" stroke="{{ p.l1 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="105,46 119,68 105,66" fill="{{ p.m1 }}" stroke="{{ p.m1 }}" stroke-width="0.55" stroke-linejoin="round" />
+
+    <polygon points="43,71 64,69 47,85" fill="{{ p.m2 }}" stroke="{{ p.m2 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="64,69 62,88 47,85" fill="{{ p.d1 }}" stroke="{{ p.d1 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="64,69 86,67 84,90" fill="{{ p.p11 }}" stroke="{{ p.p11 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="64,69 84,90 62,88" fill="{{ p.p12 }}" stroke="{{ p.p12 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="86,67 105,66 105,89" fill="{{ p.m2 }}" stroke="{{ p.m2 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="86,67 105,89 84,90" fill="{{ p.d2 }}" stroke="{{ p.d2 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="105,66 119,68 117,80" fill="{{ p.m2 }}" stroke="{{ p.m2 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="105,66 117,80 105,89" fill="{{ p.d2 }}" stroke="{{ p.d2 }}" stroke-width="0.55" stroke-linejoin="round" />
+
+    <polygon points="120,52 114,42 124,49" fill="{{ p.horn }}" stroke="{{ p.horn }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="131,54 139,43 136,56" fill="{{ p.horn }}" stroke="{{ p.horn }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="118,55 109,59 117,63" fill="{{ p.m2 }}" stroke="{{ p.m2 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="135,57 146,59 138,65" fill="{{ p.m1 }}" stroke="{{ p.m1 }}" stroke-width="0.55" stroke-linejoin="round" />
+
+    <polygon points="119,52 134,55 129,65 117,64" fill="{{ p.hp }}" stroke="{{ p.hp }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="134,55 141,66 129,65" fill="{{ p.hi }}" stroke="{{ p.hi }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="117,64 129,65 126,76 117,74" fill="{{ p.m2 }}" stroke="{{ p.m2 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="129,65 141,66 144,75 132,76" fill="{{ p.l2 }}" stroke="{{ p.l2 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="129,65 132,76 126,76" fill="{{ p.d1 }}" stroke="{{ p.d1 }}" stroke-width="0.55" stroke-linejoin="round" />
+    <polygon points="132,76 144,75 145,82 135,84" fill="{{ p.muzzle }}" stroke="{{ p.muzzle }}" stroke-width="0.55" stroke-linejoin="round" />
+    <circle cx="133.5" cy="63" r="1.7" fill="#1D1D1F" />
+    <circle cx="134" cy="62.4" r="0.5" fill="#FFFFFF" />
+  </svg>
+{% endmacro %}

@@ -1,0 +1,33 @@
+<aside id="app-sidebar" class="app-sidebar" aria-label="Primary Navigation">
+  <div class="flex items-center gap-3 px-3 pt-1 pb-6">
+    <div class="w-9 h-9 rounded-[11px] bg-[#0071E3] text-white flex items-center justify-center shadow-sm shrink-0">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 5c0 3 2 5 5 5h6c3 0 5-2 5-5" />
+        <path d="M7 10l1.5 8.5a2 2 0 0 0 2 1.5h3a2 2 0 0 0 2-1.5L17 10" />
+        <circle cx="10" cy="14" r="0.8" fill="currentColor" />
+        <circle cx="14" cy="14" r="0.8" fill="currentColor" />
+      </svg>
+    </div>
+    <div class="leading-tight">
+      <div class="text-[15px] font-bold tracking-tight text-[#1D1D1F]">Badda Farm</div>
+      <div class="text-[11.5px] text-[#86868B] font-medium">{{ user.role }} Workspace</div>
+    </div>
+  </div>
+
+  <nav class="flex-1 space-y-1">
+    {% if user.role == "Admin" %}
+      <a href="/" class="nav-item {{ 'active' if active_nav == 'overview' }}">Overview</a>
+      <a href="#" data-toast="Cattle & Sheds view coming next" class="nav-item">Cattle &amp; Sheds</a>
+      <a href="#" data-toast="Staff & Customers view coming next" class="nav-item">Staff &amp; Customers</a>
+      <a href="#" data-toast="Feed & Pricing view coming next" class="nav-item">Feed &amp; Pricing</a>
+      <a href="#" data-toast="Orders & Payments view coming next" class="nav-item">Orders &amp; Payments</a>
+    {% elif user.role == "Worker" %}
+      <a href="/" class="nav-item {{ 'active' if active_nav == 'overview' }}">My Sheds</a>
+      <a href="#" data-toast="Daily Feed & Weight view coming next" class="nav-item">Daily Feed &amp; Weight</a>
+      <a href="#" data-toast="Health Records view coming next" class="nav-item">Health Records</a>
+    {% else %}
+      <a href="/" class="nav-item {{ 'active' if active_nav == 'overview' }}">Browse Cattle</a>
+      <a href="#" data-toast="My Orders view coming next" class="nav-item">My Orders</a>
+    {% endif %}
+  </nav>
+</aside>
