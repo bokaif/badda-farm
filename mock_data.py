@@ -62,10 +62,10 @@ CATTLE_INVENTORY: List[Dict] = [
         "cattle_id": 2, "tag_number": "R-012", "breed": "Brahman", "gender": "Bull",
         "date_of_birth": "2024-08-02", "age_label": "2y 4m",
         "initial_weight": 473.0, "live_weight": 485.0, "selling_price": 255000.0,
-        "health_status": "Healthy", "availability_status": "Reserved",
+        "health_status": "Healthy", "availability_status": "Available",
         "shed_id": 2, "seller_name": "Pabna Agro", "purchase_price": 182000.0, "purchase_date": "2026-02-04",
         "weights": [{"date": "2026-09-01", "val": 473}, {"date": "2026-10-01", "val": 478}, {"date": "2026-11-01", "val": 482}, {"date": "2026-12-01", "val": 485}],
-        "health_logs": [{"no": 1, "type": "Vet Checkup", "desc": "Routine pre-reservation exam cleared", "date": "2026-11-22", "next": "2027-02-22"}],
+        "health_logs": [{"no": 1, "type": "Vet Checkup", "desc": "Routine pre-season physical cleared", "date": "2026-11-22", "next": "2027-02-22"}],
     },
     {
         "cattle_id": 3, "tag_number": "M-009", "breed": "Friesian Cross", "gender": "Bull",
@@ -103,6 +103,24 @@ CATTLE_INVENTORY: List[Dict] = [
         "weights": [{"date": "2026-09-01", "val": 432}, {"date": "2026-10-01", "val": 437}, {"date": "2026-11-01", "val": 442}, {"date": "2026-12-01", "val": 446}],
         "health_logs": [{"no": 1, "type": "Vaccination", "desc": "BQ & HS vaccine administered", "date": "2026-10-28", "next": "2027-01-28"}],
     },
+    {
+        "cattle_id": 7, "tag_number": "G-024", "breed": "Deshi Golden", "gender": "Bull",
+        "date_of_birth": "2024-10-12", "age_label": "2y 2m",
+        "initial_weight": 378.0, "live_weight": 396.0, "selling_price": 205920.0,
+        "health_status": "Healthy", "availability_status": "Available",
+        "shed_id": 1, "seller_name": "Natore Farm", "purchase_price": 152000.0, "purchase_date": "2026-02-14",
+        "weights": [{"date": "2026-10-01", "val": 384}, {"date": "2026-11-01", "val": 391}, {"date": "2026-12-01", "val": 396}],
+        "health_logs": [{"no": 1, "type": "Vaccination", "desc": "Routine FMD booster cleared", "date": "2026-11-05", "next": "2027-02-05"}],
+    },
+    {
+        "cattle_id": 8, "tag_number": "A-031", "breed": "Black Angus", "gender": "Bull",
+        "date_of_birth": "2024-04-10", "age_label": "2y 8m",
+        "initial_weight": 515.0, "live_weight": 538.0, "selling_price": 285000.0,
+        "health_status": "Healthy", "availability_status": "Available",
+        "shed_id": 2, "seller_name": "Rajshahi Livestock", "purchase_price": 212000.0, "purchase_date": "2026-02-28",
+        "weights": [{"date": "2026-10-01", "val": 524}, {"date": "2026-11-01", "val": 531}, {"date": "2026-12-01", "val": 538}],
+        "health_logs": [{"no": 1, "type": "Vet Checkup", "desc": "Prime health, ready for sale", "date": "2026-11-26", "next": "2027-02-26"}],
+    },
 ]
 
 DAILY_LOGS: List[Dict] = [
@@ -112,11 +130,11 @@ DAILY_LOGS: List[Dict] = [
 ]
 
 ORDERS: List[Dict] = [
-    {"order_id": 104, "order_date": "2026-12-05", "customer_id": 6, "customer_name": "Tariqul Islam", "customer_phone": "01712-448811", "cattle_id": 2, "tag_number": "R-012", "breed": "Brahman", "agreed_price": 255000.0, "purchase_price": 182000.0, "payment_id": 204, "payment_method": "bKash", "payment_date": "2026-12-05", "payment_status": "Pending", "order_status": "Pending"},
-    {"order_id": 103, "order_date": "2026-12-04", "customer_id": 7, "customer_name": "Nusrat Jahan", "customer_phone": "01819-221190", "cattle_id": 1, "tag_number": "T-004", "breed": "Sahiwal", "agreed_price": 270400.0, "purchase_price": 195000.0, "payment_id": 203, "payment_method": "Bank Transfer", "payment_date": "2026-12-04", "payment_status": "Pending", "order_status": "Pending"},
-    {"order_id": 102, "order_date": "2026-11-29", "customer_id": 3, "customer_name": "Rahim Uddin", "customer_phone": "01711-000003", "cattle_id": 5, "tag_number": "B-021", "breed": "Black Angus", "agreed_price": 290000.0, "purchase_price": 209000.0, "payment_id": 202, "payment_method": "Bank Transfer", "payment_date": "2026-11-29", "payment_status": "Verified", "order_status": "Confirmed"},
-    {"order_id": 101, "order_date": "2026-11-24", "customer_id": 8, "customer_name": "Sajjad Hossain", "customer_phone": "01911-334455", "cattle_id": 4, "tag_number": "D-015", "breed": "Deshi Golden", "agreed_price": 205000.0, "purchase_price": 148000.0, "payment_id": 201, "payment_method": "Nagad", "payment_date": "2026-11-24", "payment_status": "Verified", "order_status": "Confirmed"},
-    {"order_id": 100, "order_date": "2026-11-18", "customer_id": 3, "customer_name": "Rahim Uddin", "customer_phone": "01711-000003", "cattle_id": 6, "tag_number": "S-018", "breed": "Sahiwal", "agreed_price": 231920.0, "purchase_price": 164000.0, "payment_id": 200, "payment_method": "bKash", "payment_date": "2026-11-18", "payment_status": "Rejected", "order_status": "Cancelled"},
+    {"order_id": 104, "order_date": "2026-12-05", "customer_id": 3, "customer_name": "Rahim Uddin", "customer_phone": "01711-000003", "cattle_id": 4, "tag_number": "D-015", "breed": "Deshi Golden", "live_weight": 390.0, "agreed_price": 205000.0, "purchase_price": 148000.0, "payment_id": 204, "payment_method": "bKash", "payment_date": "2026-12-05", "payment_status": "Pending", "order_status": "Pending"},
+    {"order_id": 103, "order_date": "2026-12-04", "customer_id": 7, "customer_name": "Nusrat Jahan", "customer_phone": "01819-221190", "cattle_id": 1, "tag_number": "T-004", "breed": "Sahiwal", "live_weight": 520.0, "agreed_price": 270400.0, "purchase_price": 195000.0, "payment_id": 203, "payment_method": "Bank Transfer", "payment_date": "2026-12-04", "payment_status": "Pending", "order_status": "Pending"},
+    {"order_id": 102, "order_date": "2026-11-29", "customer_id": 3, "customer_name": "Rahim Uddin", "customer_phone": "01711-000003", "cattle_id": 5, "tag_number": "B-021", "breed": "Black Angus", "live_weight": 540.0, "agreed_price": 290000.0, "purchase_price": 209000.0, "payment_id": 202, "payment_method": "Bank Transfer", "payment_date": "2026-11-29", "payment_status": "Verified", "order_status": "Confirmed"},
+    {"order_id": 101, "order_date": "2026-11-24", "customer_id": 8, "customer_name": "Sajjad Hossain", "customer_phone": "01911-334455", "cattle_id": 4, "tag_number": "D-015", "breed": "Deshi Golden", "live_weight": 390.0, "agreed_price": 205000.0, "purchase_price": 148000.0, "payment_id": 201, "payment_method": "Nagad", "payment_date": "2026-11-24", "payment_status": "Verified", "order_status": "Confirmed"},
+    {"order_id": 100, "order_date": "2026-11-18", "customer_id": 3, "customer_name": "Rahim Uddin", "customer_phone": "01711-000003", "cattle_id": 6, "tag_number": "S-018", "breed": "Sahiwal", "live_weight": 446.0, "agreed_price": 231920.0, "purchase_price": 164000.0, "payment_id": 200, "payment_method": "bKash", "payment_date": "2026-11-18", "payment_status": "Rejected", "order_status": "Cancelled"},
 ]
 
 PENDING_ACTIONS: List[Dict] = [
@@ -241,6 +259,58 @@ def record_worker_health(cattle_id: int, record_type: str, health_status: str, d
     cattle["health_logs"].insert(0, entry)
     cattle["health_status"] = health_status
     return {"tag_number": cattle["tag_number"], "record_no": next_no}
+
+
+def get_customer_catalog(breed: str = "", min_weight: Optional[float] = None, max_weight: Optional[float] = None, max_price: Optional[float] = None, sort: str = "weight_desc") -> List[Dict]:
+    items = get_cattle_inventory(status="Available")
+    if breed:
+        items = [c for c in items if c["breed"].lower() == breed.lower()]
+    if min_weight is not None:
+        items = [c for c in items if c["live_weight"] >= min_weight]
+    if max_weight is not None:
+        items = [c for c in items if c["live_weight"] <= max_weight]
+    if max_price is not None:
+        items = [c for c in items if c["selling_price"] <= max_price]
+
+    if sort == "price_asc":
+        items.sort(key=lambda c: c["selling_price"])
+    elif sort == "price_desc":
+        items.sort(key=lambda c: c["selling_price"], reverse=True)
+    else:
+        items.sort(key=lambda c: c["live_weight"], reverse=True)
+    return items
+
+
+def reserve_cattle_for_customer(customer: Dict, cattle_id: int, payment_method: str) -> Tuple[bool, str]:
+    c = next((x for x in CATTLE_INVENTORY if x["cattle_id"] == cattle_id), None)
+    if not c or c["availability_status"] != "Available":
+        return False, "This animal is no longer available"
+    c["availability_status"] = "Reserved"
+    next_oid = max((o["order_id"] for o in ORDERS), default=100) + 1
+    next_pid = max((o["payment_id"] for o in ORDERS), default=200) + 1
+    ORDERS.insert(0, {
+        "order_id": next_oid,
+        "order_date": str(date.today()),
+        "customer_id": customer["user_id"],
+        "customer_name": customer["name"],
+        "customer_phone": customer["phone"],
+        "cattle_id": c["cattle_id"],
+        "tag_number": c["tag_number"],
+        "breed": c["breed"],
+        "live_weight": c["live_weight"],
+        "agreed_price": c["selling_price"],
+        "purchase_price": c["purchase_price"],
+        "payment_id": next_pid,
+        "payment_method": payment_method,
+        "payment_date": str(date.today()),
+        "payment_status": "Pending",
+        "order_status": "Pending",
+    })
+    return True, f"Reserved {c['breed']} ({c['tag_number']}) — awaiting payment verification"
+
+
+def get_customer_orders(customer_id: int) -> List[Dict]:
+    return [o for o in ORDERS if o["customer_id"] == customer_id]
 
 
 def get_pnl_metrics() -> Dict:

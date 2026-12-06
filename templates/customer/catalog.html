@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% from "macros/cattle_avatar.html" import cattle_avatar %}
+{% from "macros/ui_components.html" import status_pill %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div>
+      <h1 class="text-[28px] font-bold tracking-tight text-[#1D1D1F] leading-tight">Browse Cattle</h1>
+      <p class="text-[14px] text-[#6E6E73] mt-1">Verified live weights, veterinary health status, and transparent pricing.</p>
+    </div>
+    <span class="pill pill-green tabular">{{ cattle|length }} Available Now</span>
+  </div>
+
+  <form method="get" action="/catalog" class="apple-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+    <div>
+      <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#86868B] mb-1">Breed</label>
+      <select name="breed" class="apple-input w-full px-3.5 py-2">
+        <option value="">All Breeds</option>
+        {% for b in ["Sahiwal", "Brahman", "Friesian Cross", "Deshi Golden", "Black Angus"] %}
+          <option value="{{ b }}" {{ 'selected' if filters.breed == b }}>{{ b }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#86868B] mb-1">Min Weight (kg)</label>
+      <input name="min_weight" type="number" step="10" value="{{ filters.min_weight }}" placeholder="e.g. 400" class="apple-input w-full px-3.5 py-2 tabular" />
+    </div>
+    <div>
+      <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#86868B] mb-1">Max Weight (kg)</label>
+      <input name="max_weight" type="number" step="10" value="{{ filters.max_weight }}" placeholder="e.g. 600" class="apple-input w-full px-3.5 py-2 tabular" />
+    </div>
+    <div>
+      <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#86868B] mb-1">Max Budget (৳)</label>
+      <input name="max_price" type="number" step="5000" value="{{ filters.max_price }}" placeholder="e.g. 280000" class="apple-input w-full px-3.5 py-2 tabular" />
+    </div>
+    <div>
+      <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#86868B] mb-1">Sort By</label>
+      <select name="sort" class="apple-input w-full px-3.5 py-2">
+        <option value="weight_desc" {{ 'selected' if filters.sort == 'weight_desc' }}>Weight: High to Low</option>
+        <option value="price_asc" {{ 'selected' if filters.sort == 'price_asc' }}>Price: Low to High</option>
+        <option value="price_desc" {{ 'selected' if filters.sort == 'price_desc' }}>Price: High to Low</option>
+      </select>
+    </div>
+    <div class="flex gap-2">
+      <button type="submit" class="btn-primary flex-1 !py-2">Apply</button>
+      <a href="/catalog" class="btn-secondary !py-2">Reset</a>
+    </div>
+  </form>
+
+  {% if not cattle %}
+    <div class="apple-card p-12 text-center text-[14px] text-[#86868B]">No available cattle match your filters.</div>
+  {% else %}
+    <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      {% for c in cattle %}
+        <article class="apple-card apple-card-interactive p-5 flex flex-col justify-between gap-4" data-cattle-card data-search="{{ c.breed }} {{ c.tag_number }}">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-[18px] font-bold tracking-tight text-[#1D1D1F]">{{ c.breed }}</h3>
+                <div class="text-[12.5px] text-[#86868B] tabular">{{ c.age_label }} · {{ c.gender }}</div>
+              </div>
+              <span class="pill pill-neutral tabular">{{ c.tag_number }}</span>
+            </div>
+
+            <div class="w-full h-40 rounded-[16px] bg-[#F5F5F7] flex items-center justify-center p-2 mb-4">
+              <div class="w-44 h-36">{{ cattle_avatar(c.breed) }}</div>
+            </div>
+
+            <div class="flex items-end justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-medium text-[#86868B]">Live Weight</div>
+                <div class="text-[16px] font-bold text-[#1D1D1F] tabular">{{ c.live_weight|int }} kg</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] font-medium text-[#86868B]">Selling Price</div>
+                <div class="text-[19px] font-bold text-[#1D1D1F] tabular">৳{{ "{:,.0f}".format(c.selling_price) }}</div>
+              </div>
+            </div>
+
+            <div class="mt-3 flex items-center justify-between">
+              {{ status_pill(c.health_status) }}
+              <span class="text-[11.5px] text-[#86868B]">Vet Verified</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 pt-3 border-t border-black/[0.05]">
+            <button type="button" class="btn-secondary flex-1" data-open-customer-detail='{{ c|tojson|forceescape }}'>View Details</button>
+            <button type="button" class="btn-primary flex-1" data-open-reserve='{{ c|tojson|forceescape }}'>Reserve Cattle</button>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block drawers %}
+<aside id="drawer-cattle-details" class="drawer-panel" role="dialog" aria-modal="true">
+  <div class="px-6 py-5 border-b border-black/5 flex items-center justify-between">
+    <div><h3 id="det-title" class="text-[17px] font-semibold text-[#1D1D1F]">Cattle Profile</h3><p id="det-sub" class="text-[12.5px] text-[#6E6E73] mt-0.5">Verified record</p></div>
+    <button type="button" class="w-8 h-8 rounded-full bg-[#F2F2F7] flex items-center justify-center text-[#6E6E73] border-0 cursor-pointer" data-drawer-close>✕</button>
+  </div>
+  <div id="det-body" class="p-6 space-y-4 overflow-y-auto flex-1"></div>
+  <div class="px-6 py-4 border-t border-black/5 flex justify-end gap-2.5">
+    <button type="button" class="btn-secondary" data-drawer-close>Close</button>
+    <button type="button" id="det-reserve-btn" class="btn-primary">Reserve Cattle</button>
+  </div>
+</aside>
+
+<aside id="drawer-reserve" class="drawer-panel" role="dialog" aria-modal="true">
+  <div class="px-6 py-5 border-b border-black/5 flex items-center justify-between">
+    <div><h3 class="text-[17px] font-semibold text-[#1D1D1F]">Reserve Cattle</h3><p class="text-[12.5px] text-[#6E6E73] mt-0.5">Select payment method to place reservation</p></div>
+    <button type="button" class="w-8 h-8 rounded-full bg-[#F2F2F7] flex items-center justify-center text-[#6E6E73] border-0 cursor-pointer" data-drawer-close>✕</button>
+  </div>
+  <form id="form-reserve" method="post" action="/orders/reserve" class="p-6 space-y-5 overflow-y-auto flex-1">
+    <input type="hidden" name="cattle_id" id="res-cattle-id" />
+    <div id="res-summary" class="p-4 rounded-[16px] bg-[#F5F5F7] space-y-1"></div>
+    <div class="space-y-2">
+      <div class="text-[12px] font-semibold text-[#6E6E73] uppercase tracking-wider">Payment Method</div>
+      {% for pm, desc in [("bKash", "Instant mobile payment"), ("Nagad", "Mobile wallet transfer"), ("Bank Transfer", "BEFTN / NPSB farm account"), ("Cash at Farm", "Pay in person during farm visit")] %}
+        <label class="flex items-center justify-between p-3.5 rounded-[14px] bg-[#F5F5F7] hover:bg-[#EFEFF4] cursor-pointer">
+          <div>
+            <div class="text-[13.5px] font-semibold text-[#1D1D1F]">{{ pm }}</div>
+            <div class="text-[12px] text-[#86868B]">{{ desc }}</div>
+          </div>
+          <input type="radio" name="payment_method" value="{{ pm }}" {{ 'checked' if loop.first }} class="accent-[#0071E3] w-4 h-4" />
+        </label>
+      {% endfor %}
+    </div>
+    <div class="p-3.5 rounded-[14px] bg-[#E8F2FF] text-[#0369A1] text-[12px] leading-relaxed">
+      Your selected cattle will be reserved immediately while the farm verifies your payment.
+    </div>
+  </form>
+  <div class="px-6 py-4 border-t border-black/5 flex items-center justify-between">
+    <div><div class="text-[11px] text-[#86868B] font-medium">Total Payable</div><div id="res-total-price" class="text-[17px] font-bold text-[#1D1D1F] tabular">৳0</div></div>
+    <div class="flex gap-2">
+      <button type="button" class="btn-secondary" data-drawer-close>Cancel</button>
+      <button type="submit" form="form-reserve" class="btn-primary">Confirm Reservation</button>
+    </div>
+  </div>
+</aside>
+{% if toast %}<script>window.addEventListener('DOMContentLoaded', () => window.showToast({{ toast|tojson }}));</script>{% endif %}
+{% endblock %}

@@ -20,7 +20,7 @@ def login_submit(email: str = Form(...), password: str = Form(...)):
     if "worker" in e:
         role, dest = "Worker", "/worker"
     elif "customer" in e:
-        role, dest = "Customer", "/admin"
+        role, dest = "Customer", "/catalog"
     else:
         role, dest = "Admin", "/admin"
     resp = RedirectResponse(url=f"{dest}?toast={quote_plus(f'Signed in as {role}')}", status_code=303)

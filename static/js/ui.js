@@ -62,6 +62,16 @@
       </svg>`;
   }
 
+  function openReserveModal(c) {
+    document.getElementById('res-cattle-id').value = c.cattle_id;
+    document.getElementById('res-total-price').textContent = '৳' + Math.round(c.selling_price).toLocaleString('en-IN');
+    document.getElementById('res-summary').innerHTML = `
+      <div class="text-[15px] font-bold text-[#1D1D1F]">${c.breed} <span class="pill pill-neutral tabular ml-1">${c.tag_number}</span></div>
+      <div class="text-[12.5px] text-[#6E6E73] tabular">${Math.round(c.live_weight)} kg · ${c.age_label} ${c.gender} · ${c.health_status}</div>
+    `;
+    window.openDrawer('drawer-reserve');
+  }
+
   document.addEventListener('click', (e) => {
     const openBtn = e.target.closest('[data-drawer-open]');
     if (openBtn) { e.preventDefault(); window.openDrawer(openBtn.getAttribute('data-drawer-open')); return; }
@@ -72,6 +82,36 @@
       const sel = document.getElementById('hl-cattle');
       if (sel) sel.value = hlBtn.getAttribute('data-open-health');
       window.openDrawer('drawer-add-health');
+      return;
+    }
+
+    const resBtn = e.target.closest('[data-open-reserve]');
+    if (resBtn) {
+      e.preventDefault();
+      openReserveModal(JSON.parse(resBtn.getAttribute('data-open-reserve')));
+      return;
+    }
+
+    const detBtn = e.target.closest('[data-open-customer-detail]');
+    if (detBtn) {
+      e.preventDefault();
+      const c = JSON.parse(detBtn.getAttribute('data-open-customer-detail'));
+      document.getElementById('det-title').textContent = `${c.breed} · ${c.tag_number}`;
+      document.getElementById('det-sub').textContent = `${c.age_label} ${c.gender} · ${Math.round(c.live_weight)} kg`;
+      document.getElementById('det-reserve-btn').onclick = () => openReserveModal(c);
+      const logs = c.health_logs || [];
+      document.getElementById('det-body').innerHTML = `
+        <div class="grid grid-cols-2 gap-3 text-[13px]">
+          <div class="p-3.5 rounded-[14px] bg-[#F5F5F7]"><div class="text-[11px] text-[#86868B]">Live Weight</div><div class="font-bold text-[#1D1D1F] tabular mt-0.5">${Math.round(c.live_weight)} kg</div></div>
+          <div class="p-3.5 rounded-[14px] bg-[#F5F5F7]"><div class="text-[11px] text-[#86868B]">Selling Price</div><div class="font-bold text-[#0071E3] tabular mt-0.5">৳${Math.round(c.selling_price).toLocaleString('en-IN')}</div></div>
+          <div class="p-3.5 rounded-[14px] bg-[#F5F5F7]"><div class="text-[11px] text-[#86868B]">Age &amp; Gender</div><div class="font-semibold text-[#1D1D1F] mt-0.5">${c.age_label} · ${c.gender}</div></div>
+          <div class="p-3.5 rounded-[14px] bg-[#F5F5F7]"><div class="text-[11px] text-[#86868B]">Health</div><div class="font-semibold text-[#15803D] mt-0.5">${c.health_status}</div></div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-[13px] font-semibold text-[#1D1D1F]">Recent Veterinary Records</div>
+          ${logs.length ? logs.map(h => `<div class="p-3.5 rounded-[14px] bg-[#F5F5F7] space-y-1"><div class="flex justify-between text-[12px] font-semibold"><span>${h.type}</span><span class="text-[#86868B] tabular">${h.date}</span></div><div class="text-[12.5px] text-[#6E6E73]">${h.desc}</div></div>`).join('') : '<div class="text-xs text-[#86868B]">Routine vaccination cleared.</div>'}
+        </div>`;
+      window.openDrawer('drawer-cattle-details');
       return;
     }
 

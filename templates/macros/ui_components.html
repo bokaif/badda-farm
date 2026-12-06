@@ -55,8 +55,8 @@
   </div>
   <div class="flex items-center gap-2.5 pt-3 border-t border-black/[0.05]">
     {% if role == "Customer" %}
-      <button class="btn-secondary flex-1" data-toast="Viewing details for {{ c.tag_number }}">View Details</button>
-      <button class="btn-primary flex-1" data-toast="Reserve flow for {{ c.tag_number }} coming soon">Reserve Cattle</button>
+      <button type="button" class="btn-secondary flex-1" data-open-customer-detail='{{ c|tojson|forceescape }}'>View Details</button>
+      <button type="button" class="btn-primary flex-1" data-open-reserve='{{ c|tojson|forceescape }}'>Reserve Cattle</button>
     {% else %}
       <button type="button" class="btn-secondary flex-1"
               data-open-wh='{{ c|tojson|forceescape }}'>Weight &amp; Health</button>
