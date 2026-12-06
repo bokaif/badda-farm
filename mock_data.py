@@ -1,5 +1,5 @@
-from datetime import date
-from typing import Dict, List, Optional
+from datetime import date, datetime
+from typing import Dict, List, Optional, Tuple
 
 DEMO_USERS = {
     "Admin": {
@@ -72,7 +72,7 @@ CATTLE_INVENTORY: List[Dict] = [
         "date_of_birth": "2024-03-15", "age_label": "2y 9m",
         "initial_weight": 541.0, "live_weight": 560.0, "selling_price": 291200.0,
         "health_status": "Needs Checkup", "availability_status": "Available",
-        "shed_id": 3, "seller_name": "Kushtia Trader", "purchase_price": 210000.0, "purchase_date": "2026-02-20",
+        "shed_id": 2, "seller_name": "Kushtia Trader", "purchase_price": 210000.0, "purchase_date": "2026-02-20",
         "weights": [{"date": "2026-09-01", "val": 541}, {"date": "2026-10-01", "val": 548}, {"date": "2026-11-01", "val": 555}, {"date": "2026-12-01", "val": 560}],
         "health_logs": [{"no": 1, "type": "Treatment", "desc": "Mild hoof tenderness — follow-up scheduled", "date": "2026-12-02", "next": "2026-12-09"}],
     },
@@ -105,6 +105,12 @@ CATTLE_INVENTORY: List[Dict] = [
     },
 ]
 
+DAILY_LOGS: List[Dict] = [
+    {"id": 3, "worker_id": 2, "cattle_id": 1, "tag_number": "T-004", "breed": "Sahiwal", "feed_name": "Napier Grass", "quantity": 14.0, "live_weight": 520.0, "date": "2026-12-06", "time": "08:15 AM"},
+    {"id": 2, "worker_id": 2, "cattle_id": 2, "tag_number": "R-012", "breed": "Brahman", "feed_name": "Wheat Bran Mix", "quantity": 10.5, "live_weight": 485.0, "date": "2026-12-06", "time": "08:40 AM"},
+    {"id": 1, "worker_id": 2, "cattle_id": 3, "tag_number": "M-009", "breed": "Friesian Cross", "feed_name": "Corn Silage", "quantity": 15.0, "live_weight": 560.0, "date": "2026-12-06", "time": "09:05 AM"},
+]
+
 ORDERS: List[Dict] = [
     {"order_id": 104, "order_date": "2026-12-05", "customer_id": 6, "customer_name": "Tariqul Islam", "customer_phone": "01712-448811", "cattle_id": 2, "tag_number": "R-012", "breed": "Brahman", "agreed_price": 255000.0, "purchase_price": 182000.0, "payment_id": 204, "payment_method": "bKash", "payment_date": "2026-12-05", "payment_status": "Pending", "order_status": "Pending"},
     {"order_id": 103, "order_date": "2026-12-04", "customer_id": 7, "customer_name": "Nusrat Jahan", "customer_phone": "01819-221190", "cattle_id": 1, "tag_number": "T-004", "breed": "Sahiwal", "agreed_price": 270400.0, "purchase_price": 195000.0, "payment_id": 203, "payment_method": "Bank Transfer", "payment_date": "2026-12-04", "payment_status": "Pending", "order_status": "Pending"},
@@ -115,7 +121,7 @@ ORDERS: List[Dict] = [
 
 PENDING_ACTIONS: List[Dict] = [
     {"id": "pa_1", "label": "Verify 2 pending customer payments", "sub": "Orders & Payments", "done": False},
-    {"id": "pa_2", "label": "Vet follow-up required for M-009", "sub": "Shed 03 · West Care", "done": False},
+    {"id": "pa_2", "label": "Vet follow-up required for M-009", "sub": "Shed 02 · Premium", "done": False},
     {"id": "pa_3", "label": "Morning feed logged for Shed 01", "sub": "Fahim Hasan · 08:15 AM", "done": True},
 ]
 
@@ -128,12 +134,14 @@ def _shed_map() -> Dict[int, Dict]:
     return {s["shed_id"]: s for s in SHEDS}
 
 
-def get_cattle_inventory(shed_id: Optional[int] = None, status: str = "") -> List[Dict]:
+def get_cattle_inventory(shed_id: Optional[int] = None, status: str = "", shed_ids: Optional[List[int]] = None) -> List[Dict]:
     smap = _shed_map()
     rate = get_active_rate()["price_per_kg"]
     enriched = []
     for c in CATTLE_INVENTORY:
         if shed_id is not None and c["shed_id"] != shed_id:
+            continue
+        if shed_ids is not None and c["shed_id"] not in shed_ids:
             continue
         if status and status != "all":
             if status == "Needs Checkup" and c["health_status"] != "Needs Checkup":
@@ -149,9 +157,11 @@ def get_cattle_inventory(shed_id: Optional[int] = None, status: str = "") -> Lis
     return enriched
 
 
-def get_shed_summaries() -> List[Dict]:
+def get_shed_summaries(only_ids: Optional[List[int]] = None) -> List[Dict]:
     res = []
     for s in SHEDS:
+        if only_ids is not None and s["shed_id"] not in only_ids:
+            continue
         occ = sum(1 for c in CATTLE_INVENTORY if c["shed_id"] == s["shed_id"] and c["availability_status"] != "Sold")
         total_in_shed = sum(1 for c in CATTLE_INVENTORY if c["shed_id"] == s["shed_id"])
         pct = min(100, int(round((occ / max(1, s["capacity"])) * 100)))
@@ -159,18 +169,86 @@ def get_shed_summaries() -> List[Dict]:
     return res
 
 
+def get_worker_shed_ids(worker_id: int) -> List[int]:
+    for w in WORKERS:
+        if w["user_id"] == worker_id:
+            return w["shed_ids"]
+    return [1, 2]
+
+
+def get_worker_health_records(worker_id: int) -> List[Dict]:
+    shed_ids = get_worker_shed_ids(worker_id)
+    records = []
+    for c in CATTLE_INVENTORY:
+        if c["shed_id"] not in shed_ids:
+            continue
+        for h in c.get("health_logs", []):
+            records.append({
+                "cattle_id": c["cattle_id"],
+                "tag_number": c["tag_number"],
+                "breed": c["breed"],
+                "health_status": c["health_status"],
+                "record_no": h["no"],
+                "record_type": h["type"],
+                "description": h["desc"],
+                "record_date": h["date"],
+                "next_checkup": h["next"],
+            })
+    records.sort(key=lambda r: (r["record_date"], r["record_no"]), reverse=True)
+    return records
+
+
+def record_worker_daily_log(worker_id: int, cattle_id: int, feed_id: int, quantity: float, live_weight: float) -> Tuple[bool, str]:
+    cattle = next((c for c in CATTLE_INVENTORY if c["cattle_id"] == cattle_id), None)
+    feed = next((f for f in FEED_TYPES if f["feed_id"] == feed_id), None)
+    if not cattle or not feed:
+        return False, "Invalid cattle or feed selection"
+    if quantity <= 0 or quantity > feed["stock_qty"]:
+        return False, f"Insufficient stock — only {feed['stock_qty']:g} {feed['unit']} left"
+
+    feed["stock_qty"] = round(feed["stock_qty"] - quantity, 2)
+    feed["updated"] = str(date.today())
+    cattle["live_weight"] = live_weight
+    cattle["weights"].append({"date": str(date.today()), "val": live_weight})
+
+    DAILY_LOGS.insert(0, {
+        "id": max((d["id"] for d in DAILY_LOGS), default=0) + 1,
+        "worker_id": worker_id,
+        "cattle_id": cattle_id,
+        "tag_number": cattle["tag_number"],
+        "breed": cattle["breed"],
+        "feed_name": feed["feed_name"],
+        "quantity": quantity,
+        "live_weight": live_weight,
+        "date": str(date.today()),
+        "time": datetime.now().strftime("%I:%M %p"),
+    })
+    return True, f"Logged {quantity:g} {feed['unit']} {feed['feed_name']} & {live_weight:g} kg for {cattle['tag_number']}"
+
+
+def record_worker_health(cattle_id: int, record_type: str, health_status: str, description: str, next_checkup: str = "") -> Optional[Dict]:
+    cattle = next((c for c in CATTLE_INVENTORY if c["cattle_id"] == cattle_id), None)
+    if not cattle:
+        return None
+    next_no = max((h["no"] for h in cattle["health_logs"]), default=0) + 1
+    entry = {
+        "no": next_no,
+        "type": record_type,
+        "desc": description.strip(),
+        "date": str(date.today()),
+        "next": next_checkup.strip() or "—",
+    }
+    cattle["health_logs"].insert(0, entry)
+    cattle["health_status"] = health_status
+    return {"tag_number": cattle["tag_number"], "record_no": next_no}
+
+
 def get_pnl_metrics() -> Dict:
     pending_cnt = sum(1 for o in ORDERS if o["order_status"] == "Pending")
     confirmed = [o for o in ORDERS if o["order_status"] == "Confirmed"]
     revenue = sum(o["agreed_price"] for o in confirmed)
     cost = sum(o["purchase_price"] for o in confirmed)
-    return {
-        "pending_count": pending_cnt,
-        "confirmed_count": len(confirmed),
-        "revenue": revenue,
-        "cost": cost,
-        "net_profit": revenue - cost,
-    }
+    return {"pending_count": pending_cnt, "confirmed_count": len(confirmed), "revenue": revenue, "cost": cost, "net_profit": revenue - cost}
 
 
 def get_overview_metrics() -> Dict:
@@ -179,10 +257,8 @@ def get_overview_metrics() -> Dict:
     pnl = get_pnl_metrics()
     sheds = get_shed_summaries()
     return {
-        "available_count": avail,
-        "active_count": active,
-        "confirmed_revenue": pnl["revenue"],
-        "net_profit": pnl["net_profit"],
+        "available_count": avail, "active_count": active,
+        "confirmed_revenue": pnl["revenue"], "net_profit": pnl["net_profit"],
         "total_occupied": sum(s["occupied"] for s in sheds),
         "total_capacity": sum(s["capacity"] for s in sheds),
         "price_per_kg": get_active_rate()["price_per_kg"],
@@ -190,23 +266,19 @@ def get_overview_metrics() -> Dict:
 
 
 def get_orders(status: str = "all") -> List[Dict]:
-    if status and status != "all":
-        return [o for o in ORDERS if o["order_status"] == status]
-    return ORDERS
+    return [o for o in ORDERS if o["order_status"] == status] if (status and status != "all") else ORDERS
 
 
 def resolve_order(order_id: int, action: str) -> Optional[Dict]:
     for o in ORDERS:
         if o["order_id"] == order_id:
             if action == "confirm":
-                o["payment_status"] = "Verified"
-                o["order_status"] = "Confirmed"
+                o["payment_status"], o["order_status"] = "Verified", "Confirmed"
                 for c in CATTLE_INVENTORY:
                     if c["cattle_id"] == o["cattle_id"]:
                         c["availability_status"] = "Sold"
             else:
-                o["payment_status"] = "Rejected"
-                o["order_status"] = "Cancelled"
+                o["payment_status"], o["order_status"] = "Rejected", "Cancelled"
                 for c in CATTLE_INVENTORY:
                     if c["cattle_id"] == o["cattle_id"]:
                         c["availability_status"] = "Available"
@@ -224,11 +296,7 @@ def get_feeds() -> List[Dict]:
 
 def add_feed_type(feed_name: str, stock_qty: float, unit: str) -> Dict:
     next_id = max((f["feed_id"] for f in FEED_TYPES), default=0) + 1
-    rec = {
-        "feed_id": next_id, "feed_name": feed_name.strip(),
-        "stock_qty": stock_qty, "max_capacity": max(500.0, stock_qty * 2),
-        "unit": unit.strip(), "updated": str(date.today()),
-    }
+    rec = {"feed_id": next_id, "feed_name": feed_name.strip(), "stock_qty": stock_qty, "max_capacity": max(500.0, stock_qty * 2), "unit": unit.strip(), "updated": str(date.today())}
     FEED_TYPES.append(rec)
     return rec
 
@@ -251,11 +319,7 @@ def update_pricing_rate(price_per_kg: float) -> Dict:
 
 def get_workers_with_sheds() -> List[Dict]:
     smap = _shed_map()
-    res = []
-    for w in WORKERS:
-        names = [smap[sid]["shed_name"] for sid in w["shed_ids"] if sid in smap]
-        res.append({**w, "shed_names": names})
-    return res
+    return [{**w, "shed_names": [smap[sid]["shed_name"] for sid in w["shed_ids"] if sid in smap]} for w in WORKERS]
 
 
 def add_worker_account(name: str, email: str, phone: str, shed_ids: List[int]) -> Dict:
@@ -285,9 +349,7 @@ def register_customer_account(name: str, email: str, phone: str) -> Dict:
 def update_customer_account(customer_id: int, name: str, phone: str, status: str) -> Optional[Dict]:
     for c in CUSTOMERS:
         if c["user_id"] == customer_id:
-            c["name"] = name.strip()
-            c["phone"] = phone.strip()
-            c["status"] = status
+            c["name"], c["phone"], c["status"] = name.strip(), phone.strip(), status
             return c
     return None
 
@@ -311,12 +373,8 @@ def add_cattle_record(tag_number: str, breed: str, gender: str, date_of_birth: s
 def update_cattle_record(cattle_id: int, tag_number: str, breed: str, shed_id: int, availability_status: str, health_status: str, selling_price: float) -> Optional[Dict]:
     for c in CATTLE_INVENTORY:
         if c["cattle_id"] == cattle_id:
-            c["tag_number"] = tag_number.strip().upper()
-            c["breed"] = breed.strip()
-            c["shed_id"] = shed_id
-            c["availability_status"] = availability_status
-            c["health_status"] = health_status
-            c["selling_price"] = selling_price
+            c["tag_number"], c["breed"], c["shed_id"] = tag_number.strip().upper(), breed.strip(), shed_id
+            c["availability_status"], c["health_status"], c["selling_price"] = availability_status, health_status, selling_price
             return c
     return None
 

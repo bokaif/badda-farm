@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% from "macros/cattle_avatar.html" import cattle_avatar %}
+{% from "macros/ui_components.html" import status_pill %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div>
+      <h1 class="text-[28px] font-bold tracking-tight text-[#1D1D1F] leading-tight">My Sheds</h1>
+      <p class="text-[14px] text-[#6E6E73] mt-1">Your assigned sheds, herd status, and animals requiring care.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <button class="btn-secondary" data-drawer-open="drawer-add-health">+ Health Record</button>
+      <a href="/worker/daily-logs" class="btn-primary">+ Log Feed &amp; Weight</a>
+    </div>
+  </div>
+
+  {% if medical_alerts %}
+    <section class="rounded-[20px] bg-[#FEF3C7] p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-[13px] bg-white/80 text-[#B45309] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div>
+          <div class="text-[15px] font-bold text-[#92400E]">{{ medical_alerts|length }} Animal{{ 's' if medical_alerts|length > 1 }} Requiring Medical Attention</div>
+          <div class="text-[13px] text-[#B45309] mt-0.5">
+            {% for m in medical_alerts %}
+              <strong>{{ m.breed }} ({{ m.tag_number }})</strong> in {{ m.shed_name }}{% if not loop.last %} · {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <button type="button" class="px-4 py-2 rounded-[12px] bg-[#B45309] hover:bg-[#92400E] text-white text-[13px] font-semibold border-0 cursor-pointer shrink-0"
+              data-open-health="{{ medical_alerts[0].cattle_id }}">Log Vet Update</button>
+    </section>
+  {% else %}
+    <div class="rounded-[20px] bg-[#E8F8EE] px-5 py-3.5 flex items-center gap-3 text-[13.5px] font-medium text-[#15803D]">
+      <span class="w-2.5 h-2.5 rounded-full bg-[#15803D]"></span>
+      <span>All assigned cattle are currently healthy with no urgent medical alerts.</span>
+    </div>
+  {% endif %}
+
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    {% for s in sheds %}
+      <article class="apple-card p-5 space-y-3.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h3 class="text-[16px] font-bold text-[#1D1D1F]">{{ s.shed_name }}</h3>
+            <div class="text-[12.5px] text-[#86868B] mt-0.5">{{ s.location }}</div>
+          </div>
+          <span class="pill pill-blue tabular">{{ s.occupied }} / {{ s.capacity }} head</span>
+        </div>
+        <div class="h-1.5 rounded-full bg-[#F2F2F7] overflow-hidden">
+          <div style="width: {{ s.occupancy_pct }}%; background: {{ s.bar_color }};" class="h-full rounded-full"></div>
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+
+  <section class="space-y-4">
+    <div class="flex items-center gap-2.5">
+      <h2 class="text-[18px] font-semibold text-[#1D1D1F]">Assigned Cattle</h2>
+      <span class="pill pill-neutral tabular">{{ cattle|length }}</span>
+    </div>
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+      {% for c in cattle %}
+        <article class="apple-card apple-card-interactive p-5 flex flex-col justify-between gap-4" data-cattle-card data-search="{{ c.breed }} {{ c.tag_number }} {{ c.shed_name }}">
+          <div class="flex flex-col sm:flex-row items-center sm:items-stretch gap-4">
+            <div class="w-36 h-32 shrink-0 flex items-center justify-center">{{ cattle_avatar(c.breed) }}</div>
+            <div class="flex-1 w-full flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="text-[17px] font-bold text-[#1D1D1F]">{{ c.breed }}</h3>
+                    <div class="text-[12px] text-[#86868B] mt-0.5">{{ c.shed_name }}</div>
+                  </div>
+                  <span class="pill pill-neutral tabular">{{ c.tag_number }}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3 mt-3.5">
+                  <div>
+                    <div class="text-[11px] font-medium text-[#86868B]">Live Weight</div>
+                    <div class="text-[15px] font-bold text-[#1D1D1F] tabular mt-0.5">{{ c.live_weight|int }} kg <span class="text-[11.5px] font-semibold text-[#15803D]">{{ c.weight_gain }}</span></div>
+                  </div>
+                  <div>
+                    <div class="text-[11px] font-medium text-[#86868B]">Age / Gender</div>
+                    <div class="text-[14px] font-semibold text-[#1D1D1F] tabular mt-0.5">{{ c.age_label }} · {{ c.gender }}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-3">
+                {{ status_pill(c.health_status) }}
+                {{ status_pill(c.availability_status) }}
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 pt-3 border-t border-black/[0.05]">
+            <a href="/worker/daily-logs?cattle_id={{ c.cattle_id }}" class="btn-primary flex-1">Log Feed &amp; Weight</a>
+            <button type="button" class="btn-secondary flex-1" data-open-health="{{ c.cattle_id }}">Add Health Record</button>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block drawers %}
+  {% include "worker/drawers.html" %}
+  {% if toast %}<script>window.addEventListener('DOMContentLoaded', () => window.showToast({{ toast|tojson }}));</script>{% endif %}
+{% endblock %}

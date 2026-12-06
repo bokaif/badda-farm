@@ -14,12 +14,20 @@
   </div>
 
   <div class="flex items-center gap-3">
-    {% if active_nav == "feed-pricing" %}
-      <button class="btn-primary" data-drawer-open="drawer-add-feed">+ Add Feed</button>
-    {% elif active_nav == "staff-customers" %}
-      <button class="btn-primary" data-drawer-open="drawer-add-worker">+ Add Worker</button>
-    {% elif user.role == "Admin" %}
-      <button class="btn-primary" data-drawer-open="drawer-add-cattle">+ Add Cattle</button>
+    {% if user.role == "Admin" %}
+      {% if active_nav == "feed-pricing" %}
+        <button class="btn-primary" data-drawer-open="drawer-add-feed">+ Add Feed</button>
+      {% elif active_nav == "staff-customers" %}
+        <button class="btn-primary" data-drawer-open="drawer-add-worker">+ Add Worker</button>
+      {% else %}
+        <button class="btn-primary" data-drawer-open="drawer-add-cattle">+ Add Cattle</button>
+      {% endif %}
+    {% elif user.role == "Worker" %}
+      {% if active_nav == "worker-health" %}
+        <button class="btn-primary" data-drawer-open="drawer-add-health">+ Health Record</button>
+      {% else %}
+        <a href="/worker/daily-logs" class="btn-primary">+ Daily Log</a>
+      {% endif %}
     {% endif %}
 
     <div class="relative">

@@ -66,6 +66,15 @@
     const openBtn = e.target.closest('[data-drawer-open]');
     if (openBtn) { e.preventDefault(); window.openDrawer(openBtn.getAttribute('data-drawer-open')); return; }
 
+    const hlBtn = e.target.closest('[data-open-health]');
+    if (hlBtn) {
+      e.preventDefault();
+      const sel = document.getElementById('hl-cattle');
+      if (sel) sel.value = hlBtn.getAttribute('data-open-health');
+      window.openDrawer('drawer-add-health');
+      return;
+    }
+
     const editBtn = e.target.closest('[data-open-edit]');
     if (editBtn) {
       e.preventDefault();
@@ -144,6 +153,40 @@
     const toastBtn = e.target.closest('[data-toast]');
     if (toastBtn) { e.preventDefault(); window.showToast(toastBtn.getAttribute('data-toast')); }
   });
+
+  const dlFeed = document.getElementById('dl-feed');
+  const dlQty  = document.getElementById('dl-qty');
+  const dlCat  = document.getElementById('dl-cattle');
+  function syncDailyStockPreview() {
+    const box = document.getElementById('dl-stock-preview');
+    const btn = document.getElementById('dl-submit-btn');
+    if (!dlFeed || !dlQty || !box) return;
+    const opt = dlFeed.options[dlFeed.selectedIndex];
+    if (!opt) return;
+    const stock = parseFloat(opt.dataset.stock) || 0;
+    const unit  = opt.dataset.unit || 'kg';
+    const name  = opt.dataset.name || 'Feed';
+    const qty   = parseFloat(dlQty.value) || 0;
+    const rem   = stock - qty;
+    const ok    = rem >= 0;
+    if (btn) { btn.disabled = !ok; btn.style.opacity = ok ? '1' : '0.45'; }
+    box.innerHTML = ok
+      ? `<div class="flex justify-between text-[#6E6E73]"><span>Current ${name} stock</span><strong class="text-[#1D1D1F] tabular">${stock.toLocaleString('en-IN')} ${unit}</strong></div>
+         <div class="flex justify-between text-[#15803D] font-semibold"><span>Remaining stock after deduction</span><span class="tabular">${rem.toLocaleString('en-IN')} ${unit}</span></div>`
+      : `<div class="text-[#B91C1C] font-semibold">Insufficient stock — only ${stock.toLocaleString('en-IN')} ${unit} available.</div>`;
+  }
+  if (dlFeed && dlQty) {
+    dlFeed.addEventListener('change', syncDailyStockPreview);
+    dlQty.addEventListener('input', syncDailyStockPreview);
+    syncDailyStockPreview();
+  }
+  if (dlCat) {
+    dlCat.addEventListener('change', () => {
+      const opt = dlCat.options[dlCat.selectedIndex];
+      const wtIn = document.getElementById('dl-weight');
+      if (opt && wtIn && opt.dataset.weight) wtIn.value = Number(opt.dataset.weight) + 2;
+    });
+  }
 
   const delBtn = document.getElementById('btn-delete-cattle');
   if (delBtn) {

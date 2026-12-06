@@ -37,9 +37,18 @@
         <span>Orders &amp; Payments</span>
       </a>
     {% elif user.role == "Worker" %}
-      <a href="/admin" class="nav-item {{ 'active' if active_nav == 'overview' }}">My Sheds</a>
-      <a href="#" data-toast="Daily Feed & Weight view coming soon" class="nav-item">Daily Feed &amp; Weight</a>
-      <a href="#" data-toast="Health Records view coming soon" class="nav-item">Health Records</a>
+      <a href="/worker" class="nav-item {{ 'active' if active_nav == 'worker-dashboard' }}">
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>My Sheds</span>
+      </a>
+      <a href="/worker/daily-logs" class="nav-item {{ 'active' if active_nav == 'worker-daily' }}">
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg>
+        <span>Daily Feed &amp; Weight</span>
+      </a>
+      <a href="/worker/health-records" class="nav-item {{ 'active' if active_nav == 'worker-health' }}">
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <span>Health Records</span>
+      </a>
     {% else %}
       <a href="/admin" class="nav-item {{ 'active' if active_nav == 'overview' }}">Browse Cattle</a>
       <a href="#" data-toast="My Orders view coming soon" class="nav-item">My Orders</a>

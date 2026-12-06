@@ -17,8 +17,13 @@ def login_page(request: Request, toast: str = ""):
 @router.post("/login")
 def login_submit(email: str = Form(...), password: str = Form(...)):
     e = email.strip().lower()
-    role = "Worker" if "worker" in e else ("Customer" if "customer" in e else "Admin")
-    resp = RedirectResponse(url=f"/admin?toast={quote_plus(f'Signed in as {role}')}", status_code=303)
+    if "worker" in e:
+        role, dest = "Worker", "/worker"
+    elif "customer" in e:
+        role, dest = "Customer", "/admin"
+    else:
+        role, dest = "Admin", "/admin"
+    resp = RedirectResponse(url=f"{dest}?toast={quote_plus(f'Signed in as {role}')}", status_code=303)
     resp.set_cookie("bf_preview_role", role, httponly=True, samesite="lax")
     return resp
 

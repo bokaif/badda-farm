@@ -1,0 +1,49 @@
+<aside id="drawer-add-health" class="drawer-panel" role="dialog" aria-modal="true">
+  <div class="px-6 py-5 border-b border-black/5 flex items-center justify-between">
+    <div>
+      <h3 class="text-[17px] font-semibold text-[#1D1D1F]">Add Health Record</h3>
+      <p class="text-[12.5px] text-[#6E6E73] mt-0.5">Record vaccination, vet checkup, or treatment</p>
+    </div>
+    <button type="button" class="w-8 h-8 rounded-full bg-[#F2F2F7] flex items-center justify-center text-[#6E6E73] border-0 cursor-pointer" data-drawer-close>✕</button>
+  </div>
+  <form id="form-add-health" method="post" action="/worker/health-records" class="p-6 space-y-4 overflow-y-auto flex-1">
+    <input type="hidden" name="return_to" value="{{ return_to }}" />
+    <div>
+      <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Cattle</label>
+      <select name="cattle_id" id="hl-cattle" required class="apple-input w-full px-3.5 py-2.5">
+        {% for c in cattle %}
+          <option value="{{ c.cattle_id }}">{{ c.tag_number }} · {{ c.breed }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="grid grid-cols-2 gap-3.5">
+      <div>
+        <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Record Type</label>
+        <select name="record_type" class="apple-input w-full px-3.5 py-2.5">
+          <option value="Vaccination">Vaccination</option>
+          <option value="Vet Checkup">Vet Checkup</option>
+          <option value="Treatment">Treatment</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Updated Health Status</label>
+        <select name="health_status" class="apple-input w-full px-3.5 py-2.5">
+          <option value="Healthy">Healthy</option>
+          <option value="Needs Checkup">Needs Checkup</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Diagnosis / Notes</label>
+      <textarea name="description" rows="3" required placeholder="Vaccine batch, dosage, or veterinarian observation..." class="apple-input w-full px-3.5 py-2.5 resize-none"></textarea>
+    </div>
+    <div>
+      <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Next Checkup Date (optional)</label>
+      <input name="next_checkup" type="date" class="apple-input w-full px-3.5 py-2.5 tabular" />
+    </div>
+  </form>
+  <div class="px-6 py-4 border-t border-black/5 flex justify-end gap-2.5">
+    <button type="button" class="btn-secondary" data-drawer-close>Cancel</button>
+    <button type="submit" form="form-add-health" class="btn-primary">Save Health Record</button>
+  </div>
+</aside>

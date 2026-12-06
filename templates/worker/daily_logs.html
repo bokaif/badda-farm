@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "macros/cattle_avatar.html" import cattle_avatar %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="text-[28px] font-bold tracking-tight text-[#1D1D1F] leading-tight">Daily Feed &amp; Weight</h1>
+    <p class="text-[14px] text-[#6E6E73] mt-1">Record daily feeding rations and live weight measurements — stock deducts automatically.</p>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+    <section class="xl:col-span-5 apple-card p-6 space-y-5">
+      <div>
+        <h2 class="text-[17px] font-semibold text-[#1D1D1F]">Log Daily Entry</h2>
+        <p class="text-[12.5px] text-[#6E6E73] mt-0.5">Select an assigned animal, feed ration, and today's weight.</p>
+      </div>
+
+      <form method="post" action="/worker/daily-logs" class="space-y-4">
+        <div>
+          <label for="dl-cattle" class="block text-[12px] font-semibold text-[#6E6E73] mb-1.5">Cattle</label>
+          <select id="dl-cattle" name="cattle_id" required class="apple-input w-full px-3.5 py-2.5">
+            {% for c in cattle %}
+              <option value="{{ c.cattle_id }}" data-weight="{{ c.live_weight|int }}" {{ 'selected' if selected_cattle_id == c.cattle_id }}>
+                {{ c.tag_number }} · {{ c.breed }} ({{ c.live_weight|int }} kg)
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label for="dl-feed" class="block text-[12px] font-semibold text-[#6E6E73] mb-1.5">Feed Type</label>
+          <select id="dl-feed" name="feed_id" required class="apple-input w-full px-3.5 py-2.5">
+            {% for f in feeds %}
+              <option value="{{ f.feed_id }}" data-stock="{{ f.stock_qty }}" data-unit="{{ f.unit }}" data-name="{{ f.feed_name }}">
+                {{ f.feed_name }} ({{ "{:,.1f}".format(f.stock_qty) }} {{ f.unit }} left)
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <label for="dl-qty" class="block text-[12px] font-semibold text-[#6E6E73] mb-1.5">Feed Quantity (kg)</label>
+            <input id="dl-qty" name="quantity" type="number" step="0.5" min="0.5" required value="12.5" class="apple-input w-full px-3.5 py-2.5 tabular" />
+          </div>
+          <div>
+            <label for="dl-weight" class="block text-[12px] font-semibold text-[#6E6E73] mb-1.5">Live Weight (kg)</label>
+            <input id="dl-weight" name="live_weight" type="number" step="0.5" min="50" required value="{{ (cattle[0].live_weight|int + 2) if cattle else 450 }}" class="apple-input w-full px-3.5 py-2.5 tabular" />
+          </div>
+        </div>
+
+        <div id="dl-stock-preview" class="p-4 rounded-[14px] bg-[#F5F5F7] space-y-1.5 text-[12.5px]"></div>
+
+        <button id="dl-submit-btn" type="submit" class="btn-primary w-full !py-3">Save Daily Log &amp; Deduct Stock</button>
+      </form>
+    </section>
+
+    <section class="xl:col-span-7 apple-card p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-[17px] font-semibold text-[#1D1D1F]">Recent Feeding &amp; Weight Logs</h2>
+          <p class="text-[12.5px] text-[#6E6E73] mt-0.5">Logged by {{ user.name }}</p>
+        </div>
+        <span class="pill pill-blue tabular">{{ logs|length }} Logged</span>
+      </div>
+      <div class="space-y-3">
+        {% for log in logs %}
+          <div class="p-4 rounded-[16px] bg-[#F5F5F7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-11 shrink-0">{{ cattle_avatar(log.breed) }}</div>
+              <div>
+                <div class="text-[14px] font-bold text-[#1D1D1F]">{{ log.breed }} <span class="pill pill-neutral tabular ml-1 !text-[11px] !py-0.5 !px-2">{{ log.tag_number }}</span></div>
+                <div class="text-[12.5px] text-[#6E6E73] mt-0.5 tabular">Fed <strong>{{ log.quantity }} kg</strong> {{ log.feed_name }}</div>
+              </div>
+            </div>
+            <div class="sm:text-right tabular">
+              <div class="text-[14.5px] font-bold text-[#0071E3]">{{ log.live_weight|int }} kg</div>
+              <div class="text-[11.5px] text-[#86868B]">{{ log.date }} · {{ log.time }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block drawers %}
+  {% if toast %}<script>window.addEventListener('DOMContentLoaded', () => window.showToast({{ toast|tojson }}));</script>{% endif %}
+{% endblock %}
