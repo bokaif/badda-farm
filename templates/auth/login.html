@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Badda Farm</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/tokens.css" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+  <div class="w-full max-w-[420px] space-y-6">
+    <div class="flex flex-col items-center text-center">
+      <div class="w-12 h-12 rounded-[15px] bg-[#0071E3] text-white flex items-center justify-center shadow-md mb-3">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 5c0 3 2 5 5 5h6c3 0 5-2 5-5" /><path d="M7 10l1.5 8.5a2 2 0 0 0 2 1.5h3a2 2 0 0 0 2-1.5L17 10" />
+          <circle cx="10" cy="14" r="0.8" fill="currentColor" /><circle cx="14" cy="14" r="0.8" fill="currentColor" />
+        </svg>
+      </div>
+      <div class="text-[20px] font-bold tracking-tight text-[#1D1D1F]">Badda Farm</div>
+    </div>
+
+    <div class="bg-white rounded-[24px] p-7 sm:p-8 space-y-5" style="box-shadow: 0 4px 20px rgba(0,0,0,0.04), 0 24px 48px rgba(15,23,42,0.07);">
+      <div class="text-center">
+        <h1 class="text-[22px] font-bold tracking-tight text-[#1D1D1F]">Sign in to your account</h1>
+        <p class="text-[13px] text-[#6E6E73] mt-1">Admin, Worker, and Customer portal</p>
+      </div>
+
+      {% if toast %}
+        <div class="p-3 rounded-[12px] bg-[#E8F8EE] text-[#15803D] text-[12.5px] font-medium text-center">{{ toast }}</div>
+      {% endif %}
+
+      <form method="post" action="/login" class="space-y-4">
+        <div>
+          <label for="email" class="block text-[12px] font-semibold text-[#6E6E73] mb-1.5">Email Address</label>
+          <input id="email" name="email" type="email" required value="admin@farm.com" class="apple-input w-full px-4 py-3" />
+        </div>
+        <div>
+          <label for="password" class="block text-[12px] font-semibold text-[#6E6E73] mb-1.5">Password</label>
+          <input id="password" name="password" type="password" required value="admin123" class="apple-input w-full px-4 py-3" />
+        </div>
+        <button type="submit" class="btn-primary w-full !py-3 !text-[14.5px]">Sign In</button>
+      </form>
+
+      <div class="pt-4 border-t border-black/[0.06] space-y-2.5">
+        <div class="text-[11px] font-medium text-center text-[#86868B] uppercase tracking-wider">Quick Fill Demo Account</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="document.getElementById('email').value='admin@farm.com';document.getElementById('password').value='admin123'" class="btn-secondary !py-1.5 !text-[12px]">Admin</button>
+          <button type="button" onclick="document.getElementById('email').value='worker@farm.com';document.getElementById('password').value='worker123'" class="btn-secondary !py-1.5 !text-[12px]">Worker</button>
+          <button type="button" onclick="document.getElementById('email').value='customer@farm.com';document.getElementById('password').value='customer123'" class="btn-secondary !py-1.5 !text-[12px]">Customer</button>
+        </div>
+      </div>
+
+      <p class="text-center text-[13px] text-[#6E6E73]">
+        New customer? <a href="/register" class="font-semibold text-[#0071E3] hover:underline">Create an account</a>
+      </p>
+    </div>
+  </div>
+</body>
+</html>

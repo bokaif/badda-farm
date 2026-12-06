@@ -4,12 +4,13 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from mock_data import DEMO_USERS
-from routers import admin
+from routers import admin, auth
 
 app = FastAPI(title="Badda Farm")
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
+app.include_router(auth.router)
 app.include_router(admin.router)
 
 
