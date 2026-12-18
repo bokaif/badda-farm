@@ -1,89 +1,41 @@
 {% extends "base.html" %}
-{% from "macros/cattle_avatar.html" import cattle_avatar %}
 {% from "macros/ui_components.html" import status_pill %}
 
 {% block content %}
-<div class="max-w-[1060px] space-y-6">
+<div class="max-w-[980px] space-y-6">
   <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
     <div>
       <h1 class="text-[28px] font-bold tracking-tight text-[#1D1D1F] leading-tight">My Orders</h1>
-      <p class="text-[14px] text-[#6E6E73] mt-1">Track your cattle reservations, payment verification, and confirmation status.</p>
+      <p class="text-[14px] text-[#6E6E73] mt-1">Track your reservations and confirmation status.</p>
     </div>
-    <a href="/catalog" class="btn-primary">Browse More Cattle</a>
+    <a href="/catalog" class="btn-primary">Browse Cattle</a>
   </div>
 
   {% if not orders %}
     <div class="apple-card p-12 text-center space-y-3">
       <div class="text-[15px] font-semibold text-[#1D1D1F]">No reservations yet</div>
-      <p class="text-[13px] text-[#86868B]">Browse our available cattle to place your first reservation.</p>
+      <p class="text-[13px] text-[#86868B]">Browse available cattle to place your first reservation.</p>
       <a href="/catalog" class="btn-primary mt-2">Browse Cattle</a>
     </div>
   {% else %}
-    <section class="space-y-5">
+    <section class="space-y-4">
       {% for o in orders %}
-        <article class="apple-card p-6 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-4">
-              <div class="w-20 h-18 shrink-0">{{ cattle_avatar(o.breed) }}</div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <h3 class="text-[17px] font-bold text-[#1D1D1F]">{{ o.breed }}</h3>
-                  <span class="pill pill-neutral tabular">{{ o.tag_number }}</span>
-                </div>
-                <div class="text-[12.5px] text-[#86868B] mt-0.5 tabular">Order #{{ o.order_id }} · Placed {{ o.order_date }} · {{ o.live_weight|int }} kg</div>
-              </div>
+        <article class="apple-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2.5">
+              <h3 class="text-[17px] font-bold text-[#1D1D1F] tabular">Order #{{ o.order_id }}</h3>
+              {{ status_pill(o.order_status) }}
             </div>
-            <div class="sm:text-right flex sm:flex-col items-center sm:items-end justify-between gap-1.5">
-              <div class="text-[19px] font-bold text-[#1D1D1F] tabular">৳{{ "{:,.0f}".format(o.agreed_price) }}</div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-[12px] text-[#6E6E73]">{{ o.payment_method }}</span>
-                {{ status_pill(o.order_status) }}
-              </div>
-            </div>
+            <div class="text-[13.5px] font-medium text-[#1D1D1F]">{{ o.cattle_summary }}</div>
+            <div class="text-[12px] text-[#86868B] tabular">Placed {{ o.order_date }} · {{ o.cattle_count }} head</div>
           </div>
-
-          <div class="pt-4 border-t border-black/[0.06]">
-            {% if o.order_status == "Cancelled" %}
-              <div class="p-3 rounded-[12px] bg-[#FEE2E2] text-[#B91C1C] text-[12.5px] font-medium">
-                This reservation was cancelled and the animal was released.
-              </div>
-            {% else %}
-              {% set confirmed = (o.order_status == "Confirmed") %}
-              <div class="grid grid-cols-3 gap-2 pt-1">
-                <div class="flex flex-col gap-1.5">
-                  <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center bg-[#15803D] text-white shrink-0">✓</span>
-                    <div class="h-0.5 flex-1 rounded-full bg-[#15803D]"></div>
-                  </div>
-                  <div class="text-[12px] font-semibold text-[#1D1D1F]">Reserved</div>
-                </div>
-                <div class="flex flex-col gap-1.5">
-                  <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 {{ 'bg-[#15803D] text-white' if confirmed else 'bg-[#0071E3] text-white ring-4 ring-[#0071E3]/15' }}">
-                      {{ '✓' if confirmed else '2' }}
-                    </span>
-                    <div class="h-0.5 flex-1 rounded-full {{ 'bg-[#15803D]' if confirmed else 'bg-[#E5E5EA]' }}"></div>
-                  </div>
-                  <div class="text-[12px] font-semibold text-[#1D1D1F]">Payment Verification</div>
-                </div>
-                <div class="flex flex-col gap-1.5">
-                  <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 {{ 'bg-[#15803D] text-white' if confirmed else 'bg-[#F2F2F7] text-[#86868B]' }}">
-                      {{ '✓' if confirmed else '3' }}
-                    </span>
-                  </div>
-                  <div class="text-[12px] font-semibold {{ 'text-[#1D1D1F]' if confirmed else 'text-[#86868B]' }}">Confirmed &amp; Ready</div>
-                </div>
-              </div>
-            {% endif %}
+          <div class="sm:text-right tabular">
+            <div class="text-[11px] font-medium text-[#86868B] uppercase tracking-wide">Total Price</div>
+            <div class="text-[20px] font-bold text-[#1D1D1F]">৳{{ "{:,.0f}".format(o.total_amount) }}</div>
           </div>
         </article>
       {% endfor %}
     </section>
   {% endif %}
 </div>
-{% endblock %}
-
-{% block drawers %}
-  {% if toast %}<script>window.addEventListener('DOMContentLoaded', () => window.showToast({{ toast|tojson }}));</script>{% endif %}
 {% endblock %}

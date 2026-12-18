@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}{{ page_title }} — Badda Farm{% endblock %}</title>
+  <title>{% block title %}{{ page_title }} - Badda Farm{% endblock %}</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,6 +19,11 @@
     <div class="app-main-col">
       {% include "partials/topbar.html" %}
       <main class="p-6 sm:p-7 max-w-[1360px] w-full mx-auto">
+        {% if error %}
+          <div class="mb-5 p-3.5 rounded-[14px] bg-[#FEE2E2] text-[#B91C1C] text-[13.5px] font-medium">
+            {{ error }}
+          </div>
+        {% endif %}
         {% block content %}{% endblock %}
       </main>
     </div>
@@ -33,5 +38,8 @@
   </div>
 
   <script src="/static/js/ui.js"></script>
+  {% if toast %}
+    <script>window.addEventListener('DOMContentLoaded', () => window.showToast({{ toast|tojson }}));</script>
+  {% endif %}
 </body>
 </html>

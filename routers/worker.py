@@ -1,132 +1,153 @@
-from typing import Optional
 from urllib.parse import quote_plus
 
-from fastapi import APIRouter, Form, Query, Request
+import pymysql
+from fastapi import APIRouter, Form, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from mock_data import (
-    DAILY_LOGS,
-    DEMO_USERS,
-    get_cattle_inventory,
-    get_feeds,
-    get_overview_metrics,
-    get_shed_summaries,
-    get_worker_health_records,
-    get_worker_shed_ids,
-    record_worker_daily_log,
-    record_worker_health,
-)
+from db import get_active_rate, get_conn, get_current_user
 
 router = APIRouter(prefix="/worker", tags=["Worker"])
 templates = Jinja2Templates(directory="templates")
 
 
-def _worker_user() -> dict:
-    return DEMO_USERS["Worker"]
-
-
-def _redirect(url: str, toast: str = "") -> RedirectResponse:
+def _redirect(url: str, toast: str = "", error: str = "") -> RedirectResponse:
+    params = []
     if toast:
+        params.append(f"toast={quote_plus(toast)}")
+    if error:
+        params.append(f"error={quote_plus(error)}")
+    if params:
         sep = "&" if "?" in url else "?"
-        url = f"{url}{sep}toast={quote_plus(toast)}"
+        url = f"{url}{sep}{'&'.join(params)}"
     return RedirectResponse(url=url, status_code=303)
 
 
-@router.get("")
-@router.get("/dashboard")
-def worker_dashboard(request: Request, toast: str = ""):
-    user = _worker_user()
-    shed_ids = get_worker_shed_ids(user["user_id"])
-    assigned_cattle = get_cattle_inventory(shed_ids=shed_ids)
-    medical_alerts = [c for c in assigned_cattle if c["health_status"] != "Healthy"]
-    return templates.TemplateResponse(
-        request=request,
-        name="worker/dashboard.html",
-        context={
-            "page_title": "My Sheds",
-            "active_nav": "worker-dashboard",
-            "user": user,
-            "metrics": get_overview_metrics(),
-            "sheds": get_shed_summaries(only_ids=shed_ids),
-            "cattle": assigned_cattle,
-            "medical_alerts": medical_alerts,
-            "toast": toast,
-            "return_to": "/worker",
-        },
-    )
+def _require_worker(request: Request):
+    user = get_current_user(request)
+    if not user:
+        return None, _redirect("/login", error="Please sign in first")
+    if user["role"] != "Worker":
+        return None, _redirect("/login", error="Worker access required")
+    return user, None
 
 
 @router.get("/daily-logs")
-def worker_daily_logs(request: Request, cattle_id: Optional[int] = Query(None), toast: str = ""):
-    user = _worker_user()
-    shed_ids = get_worker_shed_ids(user["user_id"])
-    assigned_cattle = get_cattle_inventory(shed_ids=shed_ids)
+def worker_daily_logs(request: Request, toast: str = "", error: str = ""):
+    user, err = _require_worker(request)
+    if err:
+        return err
+
+    conn = get_conn()
+    try:
+        with conn.cursor() as cur:
+            active_rate = get_active_rate(cur)
+
+            cur.execute(
+                """
+                SELECT c.tag_number, c.breed, s.shed_name
+                FROM Cattle c
+                INNER JOIN Shed s ON s.shed_id = c.shed_id
+                ORDER BY c.tag_number ASC
+                """
+            )
+            cattle = cur.fetchall()
+
+            cur.execute(
+                """
+                SELECT feed_id, feed_name, stock_qty, unit
+                FROM FeedType
+                ORDER BY feed_id ASC
+                """
+            )
+            feeds = cur.fetchall()
+            for f in feeds:
+                f["stock_qty"] = float(f["stock_qty"])
+
+            cur.execute(
+                """
+                SELECT fd.feeding_datetime, fd.quantity,
+                       u.name AS worker_name,
+                       c.tag_number, c.breed,
+                       ft.feed_name, ft.unit
+                FROM Feeds fd
+                INNER JOIN `User` u ON u.user_id = fd.worker_id
+                INNER JOIN Cattle c ON c.tag_number = fd.tag_number
+                INNER JOIN FeedType ft ON ft.feed_id = fd.feed_id
+                ORDER BY fd.feeding_datetime DESC
+                LIMIT 25
+                """
+            )
+            logs = cur.fetchall()
+            for log in logs:
+                log["quantity"] = float(log["quantity"])
+                log["feeding_datetime"] = str(log["feeding_datetime"])
+    finally:
+        conn.close()
+
     return templates.TemplateResponse(
         request=request,
         name="worker/daily_logs.html",
         context={
-            "page_title": "Daily Feed & Weight",
+            "page_title": "Daily Feeding Log",
             "active_nav": "worker-daily",
             "user": user,
-            "metrics": get_overview_metrics(),
-            "cattle": assigned_cattle,
-            "selected_cattle_id": cattle_id,
-            "feeds": get_feeds(),
-            "logs": DAILY_LOGS,
+            "active_rate": active_rate,
+            "cattle": cattle,
+            "feeds": feeds,
+            "logs": logs,
             "toast": toast,
-            "return_to": "/worker/daily-logs",
+            "error": error,
         },
     )
 
 
 @router.post("/daily-logs")
-def worker_submit_daily_log(
-    cattle_id: int = Form(...),
+def worker_submit_feeding(
+    request: Request,
+    tag_number: str = Form(...),
     feed_id: int = Form(...),
     quantity: float = Form(...),
-    live_weight: float = Form(...),
 ):
-    user = _worker_user()
-    _, msg = record_worker_daily_log(
-        worker_id=user["user_id"], cattle_id=cattle_id, feed_id=feed_id,
-        quantity=quantity, live_weight=live_weight,
-    )
-    return _redirect("/worker/daily-logs", msg)
+    user, err = _require_worker(request)
+    if err:
+        return err
 
+    clean_tag = tag_number.strip().upper()
+    if quantity <= 0:
+        return _redirect("/worker/daily-logs", error="Quantity must be greater than 0")
 
-@router.get("/health-records")
-def worker_health_records(request: Request, toast: str = ""):
-    user = _worker_user()
-    shed_ids = get_worker_shed_ids(user["user_id"])
-    return templates.TemplateResponse(
-        request=request,
-        name="worker/health_records.html",
-        context={
-            "page_title": "Health Records",
-            "active_nav": "worker-health",
-            "user": user,
-            "metrics": get_overview_metrics(),
-            "cattle": get_cattle_inventory(shed_ids=shed_ids),
-            "records": get_worker_health_records(user["user_id"]),
-            "toast": toast,
-            "return_to": "/worker/health-records",
-        },
-    )
+    conn = get_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE FeedType
+                SET stock_qty = stock_qty - %s
+                WHERE feed_id = %s
+                  AND stock_qty >= %s
+                """,
+                (quantity, feed_id, quantity),
+            )
+            if cur.rowcount == 0:
+                conn.rollback()
+                return _redirect("/worker/daily-logs", error="Not enough feed stock available")
 
+            cur.execute(
+                """
+                INSERT INTO Feeds (worker_id, feed_id, tag_number, feeding_datetime, quantity)
+                VALUES (%s, %s, %s, NOW(), %s)
+                """,
+                (user["user_id"], feed_id, clean_tag, quantity),
+            )
+        conn.commit()
+    except pymysql.err.IntegrityError:
+        conn.rollback()
+        return _redirect("/worker/daily-logs", error="Invalid cattle tag or duplicate entry")
+    except Exception:
+        conn.rollback()
+        return _redirect("/worker/daily-logs", error="Failed to save feeding log")
+    finally:
+        conn.close()
 
-@router.post("/health-records")
-def worker_submit_health(
-    cattle_id: int = Form(...),
-    record_type: str = Form(...),
-    health_status: str = Form(...),
-    description: str = Form(...),
-    next_checkup: str = Form(""),
-    return_to: str = Form("/worker/health-records"),
-):
-    rec = record_worker_health(
-        cattle_id=cattle_id, record_type=record_type,
-        health_status=health_status, description=description, next_checkup=next_checkup,
-    )
-    msg = f"Saved health record #{rec['record_no']} for {rec['tag_number']}" if rec else "Could not save health record"
-    return _redirect(return_to, msg)
+    return _redirect("/worker/daily-logs", toast=f"Logged feeding for {clean_tag}")

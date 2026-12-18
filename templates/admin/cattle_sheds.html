@@ -3,76 +3,99 @@
 {% from "macros/ui_components.html" import cattle_card, status_pill %}
 
 {% block content %}
-<div class="space-y-7">
+<div class="space-y-6">
   <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
     <div>
       <h1 class="text-[28px] font-bold tracking-tight text-[#1D1D1F] leading-tight">Cattle &amp; Sheds</h1>
-      <p class="text-[14px] text-[#6E6E73] mt-1">Manage farm sheds, assign cattle, override prices, and inspect live weight history.</p>
+      <p class="text-[14px] text-[#6E6E73] mt-1">Manage farm sheds and cattle inventory.</p>
     </div>
-    <div class="flex items-center gap-2.5">
-      <button class="btn-secondary" data-drawer-open="drawer-add-shed">+ New Shed</button>
-      <button class="btn-primary" data-drawer-open="drawer-add-cattle">+ Add Cattle</button>
-    </div>
+    {% if user.role == "Admin" %}
+      <div class="flex items-center gap-2.5">
+        <button class="btn-secondary" data-drawer-open="drawer-add-shed">+ New Shed</button>
+        <button class="btn-primary" data-drawer-open="drawer-add-cattle">+ Add Cattle</button>
+      </div>
+    {% endif %}
   </div>
 
-  <section class="space-y-3.5">
+  <section class="space-y-3">
     <div class="flex items-center justify-between">
-      <h2 class="text-[17px] font-semibold text-[#1D1D1F]">Farm Sheds</h2>
-      <span class="text-[12.5px] text-[#86868B]">{{ sheds|length }} Active Sheds</span>
+      <h2 class="text-[17px] font-semibold text-[#1D1D1F]">Sheds</h2>
+      <span class="text-[12.5px] text-[#86868B] tabular">{{ sheds|length }} Sheds</span>
     </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
       {% for s in sheds %}
-        <article class="apple-card apple-card-interactive p-5 flex flex-col justify-between gap-4 {{ 'ring-2 ring-[#0071E3]' if selected_shed_id == s.shed_id }}">
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h3 class="text-[16px] font-bold text-[#1D1D1F]">{{ s.shed_name }}</h3>
-                <div class="text-[12px] text-[#86868B] mt-0.5">{{ s.location }}</div>
-              </div>
-              <span class="pill pill-blue tabular">{{ s.occupied }} / {{ s.capacity }}</span>
+        <article class="apple-card p-5 flex flex-col gap-3 {{ 'ring-2 ring-[#0071E3]' if filters.shed_id == (s.shed_id|string) }}">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-[15.5px] font-bold text-[#1D1D1F]">{{ s.shed_name }}</h3>
+              <div class="text-[12px] text-[#86868B] mt-0.5">{{ s.location or 'Main Farm' }}</div>
             </div>
-            <div class="mt-4 h-1.5 rounded-full bg-[#F2F2F7] overflow-hidden">
-              <div style="width: {{ s.occupancy_pct }}%; background: {{ s.bar_color }};" class="h-full rounded-full"></div>
-            </div>
+            <span class="pill pill-blue tabular">{{ s.occupied }} / {{ s.capacity }}</span>
           </div>
-          <div class="flex items-center justify-between pt-3 border-t border-black/[0.05]">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-[#F2F2F7] text-[#1D1D1F] text-[10.5px] font-bold flex items-center justify-center">{{ s.worker_initials }}</span>
-              <span class="text-[12.5px] font-medium text-[#6E6E73]">{{ s.worker_name }}</span>
-            </div>
-            <a href="/admin/cattle-sheds?shed_id={{ s.shed_id }}&view={{ display_mode }}" class="text-[12px] font-semibold text-[#0071E3] hover:underline">View Cattle</a>
+          <div class="h-1.5 rounded-full bg-[#F2F2F7] overflow-hidden">
+            <div style="width: {{ s.occupancy_pct }}%; background: #0071E3;" class="h-full rounded-full"></div>
+          </div>
+          <div class="flex items-center justify-between text-[12px]">
+            <span class="text-[#86868B] tabular">{{ s.total_records }} total</span>
+            <a href="/admin/cattle-sheds?shed_id={{ s.shed_id }}&view={{ display_mode }}" class="font-semibold text-[#0071E3] hover:underline">Filter Shed</a>
           </div>
         </article>
       {% endfor %}
     </div>
   </section>
 
-  <section class="space-y-4">
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      <div class="flex items-center gap-2 overflow-x-auto pb-1">
-        <a href="/admin/cattle-sheds?view={{ display_mode }}" class="px-3.5 py-1.5 rounded-full text-[12.5px] font-medium whitespace-nowrap {{ 'bg-[#1D1D1F] text-white' if not selected_shed_id else 'bg-white text-[#6E6E73] shadow-sm' }}">
-          All Sheds ({{ all_cattle_count }})
-        </a>
-        {% for s in sheds %}
-          <a href="/admin/cattle-sheds?shed_id={{ s.shed_id }}&view={{ display_mode }}" class="px-3.5 py-1.5 rounded-full text-[12.5px] font-medium whitespace-nowrap {{ 'bg-[#1D1D1F] text-white' if selected_shed_id == s.shed_id else 'bg-white text-[#6E6E73] shadow-sm' }}">
-            {{ s.shed_name }} ({{ s.total_records }})
-          </a>
+  <form method="get" action="/admin/cattle-sheds" class="apple-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+    <input type="hidden" name="view" value="{{ display_mode }}" />
+    <div class="lg:col-span-2">
+      <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#86868B] mb-1">Search Tag / Breed</label>
+      <input name="q" type="search" value="{{ filters.q }}" placeholder="e.g. T-004 or Sahiwal" class="apple-input w-full px-3.5 py-2" />
+    </div>
+    <div>
+      <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#86868B] mb-1">Breed</label>
+      <select name="breed" class="apple-input w-full px-3.5 py-2">
+        <option value="">All Breeds</option>
+        {% for b in breeds %}
+          <option value="{{ b }}" {{ 'selected' if filters.breed == b }}>{{ b }}</option>
         {% endfor %}
-      </div>
+      </select>
+    </div>
+    <div>
+      <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#86868B] mb-1">Shed</label>
+      <select name="shed_id" class="apple-input w-full px-3.5 py-2">
+        <option value="">All Sheds</option>
+        {% for s in sheds %}
+          <option value="{{ s.shed_id }}" {{ 'selected' if filters.shed_id == (s.shed_id|string) }}>{{ s.shed_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#86868B] mb-1">Availability</label>
+      <select name="status" class="apple-input w-full px-3.5 py-2">
+        <option value="all" {{ 'selected' if filters.status == 'all' }}>All Statuses</option>
+        <option value="Available" {{ 'selected' if filters.status == 'Available' }}>Available</option>
+        <option value="Reserved" {{ 'selected' if filters.status == 'Reserved' }}>Reserved</option>
+        <option value="Sold" {{ 'selected' if filters.status == 'Sold' }}>Sold</option>
+      </select>
+    </div>
+    <div class="flex gap-2">
+      <button type="submit" class="btn-primary flex-1 !py-2">Filter</button>
+      <a href="/admin/cattle-sheds?view={{ display_mode }}" class="btn-secondary !py-2">Reset</a>
+    </div>
+  </form>
 
-      <div class="flex items-center gap-2.5">
-        <div class="inline-flex bg-[#F2F2F7] p-1 rounded-[11px] text-[12.5px]">
-          <a href="/admin/cattle-sheds?{% if selected_shed_id %}shed_id={{ selected_shed_id }}&{% endif %}view=cards"
-             class="px-3 py-1 rounded-[8.5px] font-medium {{ 'bg-white text-[#1D1D1F] shadow-sm font-semibold' if display_mode == 'cards' else 'text-[#6E6E73]' }}">Cards</a>
-          <a href="/admin/cattle-sheds?{% if selected_shed_id %}shed_id={{ selected_shed_id }}&{% endif %}view=table"
-             class="px-3 py-1 rounded-[8.5px] font-medium {{ 'bg-white text-[#1D1D1F] shadow-sm font-semibold' if display_mode == 'table' else 'text-[#6E6E73]' }}">Table</a>
-        </div>
+  <section class="space-y-4">
+    <div class="flex items-center justify-between">
+      <span class="text-[13px] font-medium text-[#6E6E73] tabular">Showing {{ cattle|length }} cattle</span>
+      <div class="inline-flex bg-[#F2F2F7] p-1 rounded-[11px] text-[12.5px]">
+        <a href="/admin/cattle-sheds?q={{ filters.q }}&breed={{ filters.breed }}&shed_id={{ filters.shed_id }}&status={{ filters.status }}&view=cards"
+           class="px-3 py-1 rounded-[8.5px] font-medium {{ 'bg-white text-[#1D1D1F] shadow-sm font-semibold' if display_mode == 'cards' else 'text-[#6E6E73]' }}">Cards</a>
+        <a href="/admin/cattle-sheds?q={{ filters.q }}&breed={{ filters.breed }}&shed_id={{ filters.shed_id }}&status={{ filters.status }}&view=table"
+           class="px-3 py-1 rounded-[8.5px] font-medium {{ 'bg-white text-[#1D1D1F] shadow-sm font-semibold' if display_mode == 'table' else 'text-[#6E6E73]' }}">Table</a>
       </div>
     </div>
 
     {% if not cattle %}
-      <div class="apple-card p-10 text-center text-[13.5px] text-[#86868B]">No cattle records found in this shed.</div>
+      <div class="apple-card p-10 text-center text-[13.5px] text-[#86868B]">No cattle match your filters.</div>
     {% elif display_mode == "cards" %}
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         {% for c in cattle %}
@@ -86,39 +109,42 @@
             <tr class="text-[11.5px] uppercase tracking-wider text-[#86868B] border-b border-black/[0.06]">
               <th class="py-3.5 px-5 font-semibold">Cattle</th>
               <th class="py-3.5 px-4 font-semibold">Shed</th>
+              <th class="py-3.5 px-4 font-semibold">Age</th>
               <th class="py-3.5 px-4 font-semibold">Live Weight</th>
-              <th class="py-3.5 px-4 font-semibold">Purchase / Selling</th>
-              <th class="py-3.5 px-4 font-semibold">Status</th>
+              <th class="py-3.5 px-4 font-semibold">Est. / Selling</th>
+              <th class="py-3.5 px-4 font-semibold">Health</th>
+              <th class="py-3.5 px-4 font-semibold">Availability</th>
               <th class="py-3.5 px-5 font-semibold text-right">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/[0.05] text-[13.5px]">
             {% for c in cattle %}
-              <tr class="hover:bg-[#F5F5F7]/70 transition" data-cattle-card data-status="{{ c.availability_status }}" data-health="{{ c.health_status }}" data-search="{{ c.breed }} {{ c.tag_number }} {{ c.shed_name }}">
+              <tr class="hover:bg-[#F5F5F7]/70 transition">
                 <td class="py-3 px-5">
                   <div class="flex items-center gap-3">
-                    <div class="w-12 h-11 shrink-0">{{ cattle_avatar(c.breed) }}</div>
+                    <div class="w-11 h-10 shrink-0">{{ cattle_avatar(c.breed) }}</div>
                     <div>
-                      <div class="font-semibold text-[#1D1D1F]">{{ c.breed }} <span class="pill pill-neutral tabular ml-1">{{ c.tag_number }}</span></div>
-                      <div class="text-[12px] text-[#86868B] tabular">{{ c.age_label }} · {{ c.gender }}</div>
+                      <div class="font-semibold text-[#1D1D1F]">{{ c.breed }}</div>
+                      <span class="pill pill-neutral tabular !text-[11px] !py-0.5 !px-2">{{ c.tag_number }}</span>
                     </div>
                   </div>
                 </td>
                 <td class="py-3 px-4 text-[#6E6E73]">{{ c.shed_name }}</td>
-                <td class="py-3 px-4 font-semibold tabular">{{ c.live_weight|int }} kg <span class="text-[11.5px] text-[#15803D] font-medium">{{ c.weight_gain }}</span></td>
+                <td class="py-3 px-4 tabular text-[#6E6E73]">{{ c.age_label }}</td>
+                <td class="py-3 px-4 font-semibold tabular">{{ c.live_weight|round(1) }} kg <span class="text-[11px] text-[#15803D] font-medium">{{ c.weight_gain }}</span></td>
                 <td class="py-3 px-4 tabular">
-                  <div class="font-semibold text-[#1D1D1F]">৳{{ "{:,.0f}".format(c.selling_price) }}</div>
-                  <div class="text-[11.5px] text-[#86868B]">Cost ৳{{ "{:,.0f}".format(c.purchase_price) }}</div>
-                </td>
-                <td class="py-3 px-4">
-                  <div class="flex flex-wrap gap-1.5">
-                    {{ status_pill(c.availability_status) }}
-                    {% if c.health_status != "Healthy" %}{{ status_pill(c.health_status) }}{% endif %}
+                  <div class="font-semibold text-[#0071E3]">৳{{ "{:,.0f}".format(c.estimated_price) }}</div>
+                  <div class="text-[11.5px] text-[#86868B]">
+                    {% if c.selling_price is not none %}Sell ৳{{ "{:,.0f}".format(c.selling_price) }}{% else %}Auto{% endif %}
                   </div>
                 </td>
+                <td class="py-3 px-4">{{ status_pill(c.health_status) }}</td>
+                <td class="py-3 px-4">{{ status_pill(c.availability_status) }}</td>
                 <td class="py-3 px-5 text-right whitespace-nowrap space-x-1.5">
-                  <button type="button" class="btn-secondary !py-1.5 !px-3 !text-[12px]" data-open-wh='{{ c|tojson|forceescape }}'>Logs</button>
-                  <button type="button" class="btn-secondary !py-1.5 !px-3 !text-[12px]" data-open-edit='{{ c|tojson|forceescape }}'>Edit</button>
+                  <button type="button" class="btn-secondary !py-1.5 !px-3 !text-[12px]" data-open-history='{{ c|tojson|forceescape }}'>History</button>
+                  {% if user.role == "Admin" %}
+                    <button type="button" class="btn-secondary !py-1.5 !px-3 !text-[12px]" data-open-edit='{{ c|tojson|forceescape }}'>Edit</button>
+                  {% endif %}
                 </td>
               </tr>
             {% endfor %}
@@ -132,7 +158,4 @@
 
 {% block drawers %}
   {% include "admin/drawers.html" %}
-  {% if toast %}
-    <script>window.addEventListener('DOMContentLoaded', () => window.showToast({{ toast|tojson }}));</script>
-  {% endif %}
 {% endblock %}
