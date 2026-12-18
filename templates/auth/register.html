@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Create Account — Badda Farm</title>
+  <title>Create Account - Badda Farm</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/css/tokens.css" />
@@ -24,14 +24,34 @@
     <div class="bg-white rounded-[24px] p-7 sm:p-8 space-y-5" style="box-shadow: 0 4px 20px rgba(0,0,0,0.04), 0 24px 48px rgba(15,23,42,0.07);">
       <div class="text-center">
         <h1 class="text-[22px] font-bold tracking-tight text-[#1D1D1F]">Create your account</h1>
-        <p class="text-[13px] text-[#6E6E73] mt-1">Browse available cattle and reserve online</p>
+        <p class="text-[13px] text-[#6E6E73] mt-1">Browse available cattle and place reservations</p>
       </div>
 
+      {% if error %}
+        <div class="p-3 rounded-[12px] bg-[#FEE2E2] text-[#B91C1C] text-[12.5px] font-medium text-center">{{ error }}</div>
+      {% endif %}
+
       <form method="post" action="/register" class="space-y-3.5">
-        <div><label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Full Name</label><input name="name" type="text" required placeholder="Tanvir Rahman" class="apple-input w-full px-4 py-2.5" /></div>
-        <div><label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Email Address</label><input name="email" type="email" required placeholder="tanvir@email.com" class="apple-input w-full px-4 py-2.5" /></div>
-        <div><label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Phone Number</label><input name="phone" type="tel" required placeholder="017XX-XXXXXX" class="apple-input w-full px-4 py-2.5 tabular" /></div>
-        <div><label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Password</label><input name="password" type="password" required minlength="6" placeholder="At least 6 characters" class="apple-input w-full px-4 py-2.5" /></div>
+        <div>
+          <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Full Name</label>
+          <input name="name" type="text" required placeholder="Tanvir Rahman" class="apple-input w-full px-4 py-2.5" />
+        </div>
+        <div>
+          <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Email Address</label>
+          <input name="email" type="email" required placeholder="tanvir@email.com" class="apple-input w-full px-4 py-2.5" />
+        </div>
+        <div>
+          <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Phone Number</label>
+          <input name="phone" type="tel" required placeholder="017XX-XXXXXX" class="apple-input w-full px-4 py-2.5 tabular" />
+        </div>
+        <div>
+          <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Delivery Address</label>
+          <input name="delivery_address" type="text" placeholder="House, Road, Area, Dhaka" class="apple-input w-full px-4 py-2.5" />
+        </div>
+        <div>
+          <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Password</label>
+          <input name="password" type="password" required minlength="6" placeholder="At least 6 characters" class="apple-input w-full px-4 py-2.5" />
+        </div>
         <button type="submit" class="btn-primary w-full !py-3 !text-[14.5px] !mt-2">Create Account</button>
       </form>
 

@@ -1,36 +1,56 @@
 # Badda Farm
 
-Badda Farm is a role-based web application for managing cattle farm operations. It provides dedicated portals for admins, workers, and customers to streamline daily tasks, order management, and farm oversight.
+Web application for managing cattle farm inventory, daily feeding logs, and customer reservations using FastAPI and MySQL/MariaDB.
 
-## Features
+## Setup
 
-- **Admin Portal:** Manage cattle, staff, orders, and pricing.
-- **Worker Portal:** Record daily logs, manage health records, and oversee sheds.
-- **Customer Portal:** Browse available cattle, place orders, and track order status.
+### 1. Start MySQL
+Open XAMPP Control Panel and start **MySQL**.
 
-## Quickstart
+### 2. Open a terminal in the project folder
+```powershell
+cd path\to\badda-farm
+```
 
-### 1. Install dependencies
+### 3. Create the database and load seed data
+In PowerShell:
+```powershell
+Get-Content -Raw schema.sql | & "C:\xampp\mysql\bin\mysql.exe" -u root
+Get-Content -Raw seed.sql | & "C:\xampp\mysql\bin\mysql.exe" -u root
+```
 
-```bash
+Or in Command Prompt / XAMPP Shell:
+```cmd
+C:\xampp\mysql\bin\mysql.exe -u root < schema.sql
+C:\xampp\mysql\bin\mysql.exe -u root < seed.sql
+```
+
+### 4. Install Python packages
+```powershell
 pip install -r requirements.txt
 ```
 
-### 2. Run the app
-
-```bash
-uvicorn main:app --reload
+### 5. Run the server
+```powershell
+python -m uvicorn main:app --reload
 ```
 
-### 3. Open in browser
+Open http://localhost:8000 in your browser.
 
-Go to: [http://localhost:8000](http://localhost:8000)
+If your MySQL credentials differ from XAMPP defaults (`root` with empty password), set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` as environment variables.
 
-- Switch roles via the UI or `/switch-role/{role}` (Admin, Worker, Customer).
+## Demo Accounts
+
+- **Admin:** `admin@farm.com` / `admin123`
+- **Worker:** `worker@farm.com` / `worker123`
+- **Customer:** `customer@farm.com` / `customer123`
 
 ## Project Structure
 
-- `main.py` — FastAPI entrypoint, router setup
-- `routers/` — Route handlers for each role
-- `templates/` — Jinja2 HTML templates (admin, worker, customer)
-- `static/` — CSS, JS, and design tokens
+- `main.py` - FastAPI app entrypoint
+- `db.py` - MySQL connection and session helpers
+- `schema.sql` - 16-table 3NF database schema
+- `seed.sql` - Sample data for all tables
+- `routers/` - Route handlers (`auth.py`, `admin.py`, `worker.py`, `customer.py`)
+- `templates/` - Jinja2 HTML templates
+- `static/` - CSS and JS files

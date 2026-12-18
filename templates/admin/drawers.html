@@ -1,28 +1,49 @@
-<aside id="drawer-add-cattle" class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="add-cattle-title">
+<aside id="drawer-history" class="drawer-panel" role="dialog" aria-modal="true">
   <div class="px-6 py-5 border-b border-black/5 flex items-center justify-between shrink-0">
     <div>
-      <h3 id="add-cattle-title" class="text-[17px] font-semibold text-[#1D1D1F]">Add Cattle &amp; Purchase</h3>
-      <p class="text-[12.5px] text-[#6E6E73] mt-0.5">Registers animal, shed assignment, and purchase record</p>
+      <h3 id="hist-title" class="text-[17px] font-semibold text-[#1D1D1F]">Cattle History</h3>
+      <p id="hist-sub" class="text-[12.5px] text-[#6E6E73] mt-0.5">Weight and health records</p>
     </div>
-    <button type="button" class="w-8 h-8 rounded-full bg-[#F2F2F7] hover:bg-[#EAEAEF] flex items-center justify-center text-[#6E6E73] border-0 cursor-pointer" data-drawer-close aria-label="Close">✕</button>
+    <button type="button" class="w-8 h-8 rounded-full bg-[#F2F2F7] hover:bg-[#EAEAEF] flex items-center justify-center text-[#6E6E73] border-0 cursor-pointer" data-drawer-close>✕</button>
+  </div>
+  <div class="p-6 space-y-5 overflow-y-auto flex-1">
+    <div id="hist-meta" class="grid grid-cols-2 gap-3 text-[12.5px]"></div>
+    <div class="space-y-2">
+      <h4 class="text-[13.5px] font-semibold text-[#1D1D1F]">Weight Records</h4>
+      <div id="hist-weights" class="space-y-2"></div>
+    </div>
+    <div class="space-y-2">
+      <h4 class="text-[13.5px] font-semibold text-[#1D1D1F]">Health Records</h4>
+      <div id="hist-health" class="space-y-2"></div>
+    </div>
+  </div>
+  <div class="px-6 py-4 border-t border-black/5 flex justify-end shrink-0">
+    <button type="button" class="btn-secondary" data-drawer-close>Close</button>
+  </div>
+</aside>
+
+{% if user.role == "Admin" %}
+<aside id="drawer-add-cattle" class="drawer-panel" role="dialog" aria-modal="true">
+  <div class="px-6 py-5 border-b border-black/5 flex items-center justify-between shrink-0">
+    <div>
+      <h3 class="text-[17px] font-semibold text-[#1D1D1F]">Add Cattle</h3>
+      <p class="text-[12.5px] text-[#6E6E73] mt-0.5">Register cattle with initial weight and health intake</p>
+    </div>
+    <button type="button" class="w-8 h-8 rounded-full bg-[#F2F2F7] hover:bg-[#EAEAEF] flex items-center justify-center text-[#6E6E73] border-0 cursor-pointer" data-drawer-close>✕</button>
   </div>
 
   <form id="form-add-cattle" method="post" action="/admin/cattle/add" class="p-6 space-y-4 overflow-y-auto flex-1">
-    <input type="hidden" name="return_to" value="{{ return_to }}" />
     <div class="grid grid-cols-2 gap-3.5">
       <div>
         <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Tag Number</label>
-        <input name="tag_number" required type="text" placeholder="T-025" class="apple-input w-full px-3.5 py-2.5 tabular" />
+        <input name="tag_number" required type="text" placeholder="K-040" class="apple-input w-full px-3.5 py-2.5 tabular" />
       </div>
       <div>
         <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Breed</label>
-        <select name="breed" class="apple-input w-full px-3.5 py-2.5">
-          <option value="Sahiwal">Sahiwal</option>
-          <option value="Brahman">Brahman</option>
-          <option value="Friesian Cross">Friesian Cross</option>
-          <option value="Deshi Golden">Deshi Golden</option>
-          <option value="Black Angus">Black Angus</option>
-        </select>
+        <input name="breed" required type="text" list="breed-list" placeholder="Sahiwal" class="apple-input w-full px-3.5 py-2.5" />
+        <datalist id="breed-list">
+          {% for b in breeds %}<option value="{{ b }}"></option>{% endfor %}
+        </datalist>
       </div>
     </div>
 
@@ -30,7 +51,8 @@
       <div>
         <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Gender</label>
         <select name="gender" class="apple-input w-full px-3.5 py-2.5">
-          <option value="Bull">Bull</option><option value="Cow">Cow</option>
+          <option value="Bull">Bull</option>
+          <option value="Cow">Cow</option>
         </select>
       </div>
       <div>
@@ -41,35 +63,65 @@
 
     <div class="grid grid-cols-2 gap-3.5">
       <div>
-        <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Initial Weight (kg)</label>
-        <input name="initial_weight" required type="number" step="0.5" min="50" value="450" class="apple-input w-full px-3.5 py-2.5 tabular" />
-      </div>
-      <div>
         <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Assign Shed</label>
-        <select name="shed_id" class="apple-input w-full px-3.5 py-2.5">
+        <select name="shed_id" required class="apple-input w-full px-3.5 py-2.5">
           {% for s in sheds %}
             <option value="{{ s.shed_id }}">{{ s.shed_name }} ({{ s.occupied }}/{{ s.capacity }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Pricing Rate</label>
+        <select name="rate_id" required class="apple-input w-full px-3.5 py-2.5 tabular">
+          {% for r in rates %}
+            <option value="{{ r.rate_id }}">৳{{ "{:,.0f}".format(r.price_per_kg) }}/kg ({{ r.effective_date }})</option>
           {% endfor %}
         </select>
       </div>
     </div>
 
     <div>
-      <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Selling Price Override (৳, optional)</label>
-      <input name="selling_price" type="number" step="500" placeholder="Leave blank for auto-estimated price" class="apple-input w-full px-3.5 py-2.5 tabular" />
+      <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Selling Price (৳, optional)</label>
+      <input name="selling_price" type="number" step="100" min="0" placeholder="Leave blank for estimated price" class="apple-input w-full px-3.5 py-2.5 tabular" />
+    </div>
+
+    <div class="p-4 rounded-[14px] bg-[#E8F2FF]/70 space-y-3">
+      <div class="text-[12px] font-semibold text-[#0369A1]">Initial Intake Check</div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11.5px] font-medium text-[#6E6E73] mb-1">Initial Weight (kg)</label>
+          <input name="initial_weight" required type="number" step="0.5" min="20" value="420" class="apple-input bg-white w-full px-3 py-2 tabular" />
+        </div>
+        <div>
+          <label class="block text-[11.5px] font-medium text-[#6E6E73] mb-1">Assigned Worker</label>
+          <select name="worker_id" required class="apple-input bg-white w-full px-3 py-2">
+            {% for w in workers %}
+              <option value="{{ w.user_id }}">{{ w.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11.5px] font-medium text-[#6E6E73] mb-1">Intake Health Note</label>
+        <input name="intake_description" type="text" value="Initial intake checkup passed" class="apple-input bg-white w-full px-3 py-2" />
+      </div>
     </div>
 
     <div class="p-4 rounded-[14px] bg-[#F5F5F7] space-y-3">
-      <div class="text-[12px] font-semibold text-[#1D1D1F]">Purchase Information</div>
+      <div class="text-[12px] font-semibold text-[#1D1D1F]">Purchase Info <span class="text-[#86868B] font-normal">(optional for farm-born)</span></div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block text-[11.5px] font-medium text-[#6E6E73] mb-1">Seller Name</label>
-          <input name="seller_name" required type="text" placeholder="Sirajganj Haat" class="apple-input bg-white w-full px-3 py-2" />
+          <input name="seller_name" type="text" placeholder="Sirajganj Haat" class="apple-input bg-white w-full px-3 py-2" />
         </div>
         <div>
           <label class="block text-[11.5px] font-medium text-[#6E6E73] mb-1">Purchase Price (৳)</label>
-          <input name="purchase_price" required type="number" step="500" value="175000" class="apple-input bg-white w-full px-3 py-2 tabular" />
+          <input name="purchase_price" type="number" step="100" min="0" placeholder="165000" class="apple-input bg-white w-full px-3 py-2 tabular" />
         </div>
+      </div>
+      <div>
+        <label class="block text-[11.5px] font-medium text-[#6E6E73] mb-1">Purchase Date</label>
+        <input name="purchase_date" type="date" value="{{ today_str }}" class="apple-input bg-white w-full px-3 py-2 tabular" />
       </div>
     </div>
   </form>
@@ -80,78 +132,76 @@
   </div>
 </aside>
 
-<aside id="drawer-edit-cattle" class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="edit-cattle-title">
+<aside id="drawer-edit-cattle" class="drawer-panel" role="dialog" aria-modal="true">
   <div class="px-6 py-5 border-b border-black/5 flex items-center justify-between shrink-0">
     <div>
-      <h3 id="edit-cattle-title" class="text-[17px] font-semibold text-[#1D1D1F]">Edit Cattle Record</h3>
-      <p id="edit-cattle-sub" class="text-[12.5px] text-[#6E6E73] mt-0.5">Update shed, price, or status</p>
+      <h3 class="text-[17px] font-semibold text-[#1D1D1F]">Edit Cattle</h3>
+      <p id="edit-cattle-sub" class="text-[12.5px] text-[#6E6E73] mt-0.5">Update cattle details</p>
     </div>
-    <button type="button" class="w-8 h-8 rounded-full bg-[#F2F2F7] hover:bg-[#EAEAEF] flex items-center justify-center text-[#6E6E73] border-0 cursor-pointer" data-drawer-close aria-label="Close">✕</button>
+    <button type="button" class="w-8 h-8 rounded-full bg-[#F2F2F7] hover:bg-[#EAEAEF] flex items-center justify-center text-[#6E6E73] border-0 cursor-pointer" data-drawer-close>✕</button>
   </div>
 
   <form id="form-edit-cattle" method="post" action="/admin/cattle/edit" class="p-6 space-y-4 overflow-y-auto flex-1">
-    <input type="hidden" name="return_to" value="{{ return_to }}" />
-    <input type="hidden" name="cattle_id" id="edit-id" />
+    <input type="hidden" name="tag_number" id="edit-tag-hidden" />
     <div class="grid grid-cols-2 gap-3.5">
       <div>
         <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Tag Number</label>
-        <input name="tag_number" id="edit-tag" required type="text" class="apple-input w-full px-3.5 py-2.5 tabular" />
+        <input id="edit-tag-display" disabled type="text" class="apple-input w-full px-3.5 py-2.5 tabular opacity-70" />
       </div>
       <div>
         <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Breed</label>
-        <select name="breed" id="edit-breed" class="apple-input w-full px-3.5 py-2.5">
-          <option value="Sahiwal">Sahiwal</option>
-          <option value="Brahman">Brahman</option>
-          <option value="Friesian Cross">Friesian Cross</option>
-          <option value="Deshi Golden">Deshi Golden</option>
-          <option value="Black Angus">Black Angus</option>
-        </select>
+        <input name="breed" id="edit-breed" required type="text" class="apple-input w-full px-3.5 py-2.5" />
       </div>
     </div>
 
     <div class="grid grid-cols-2 gap-3.5">
       <div>
-        <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Assigned Shed</label>
-        <select name="shed_id" id="edit-shed" class="apple-input w-full px-3.5 py-2.5">
+        <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Gender</label>
+        <select name="gender" id="edit-gender" class="apple-input w-full px-3.5 py-2.5">
+          <option value="Bull">Bull</option>
+          <option value="Cow">Cow</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Date of Birth</label>
+        <input name="date_of_birth" id="edit-dob" required type="date" class="apple-input w-full px-3.5 py-2.5 tabular" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3.5">
+      <div>
+        <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Shed</label>
+        <select name="shed_id" id="edit-shed" required class="apple-input w-full px-3.5 py-2.5">
           {% for s in sheds %}
             <option value="{{ s.shed_id }}">{{ s.shed_name }}</option>
           {% endfor %}
         </select>
       </div>
       <div>
-        <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Availability</label>
-        <select name="availability_status" id="edit-avail" class="apple-input w-full px-3.5 py-2.5">
-          <option value="Available">Available</option>
-          <option value="Reserved">Reserved</option>
-          <option value="Sold">Sold</option>
+        <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Pricing Rate</label>
+        <select name="rate_id" id="edit-rate" required class="apple-input w-full px-3.5 py-2.5 tabular">
+          {% for r in rates %}
+            <option value="{{ r.rate_id }}">৳{{ "{:,.0f}".format(r.price_per_kg) }}/kg</option>
+          {% endfor %}
         </select>
       </div>
     </div>
 
-    <div class="grid grid-cols-2 gap-3.5">
-      <div>
-        <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Health Status</label>
-        <select name="health_status" id="edit-health" class="apple-input w-full px-3.5 py-2.5">
-          <option value="Healthy">Healthy</option>
-          <option value="Needs Checkup">Needs Checkup</option>
-        </select>
-      </div>
-      <div>
-        <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Final Selling Price (৳)</label>
-        <input name="selling_price" id="edit-sprice" required type="number" step="500" class="apple-input w-full px-3.5 py-2.5 tabular" />
-      </div>
+    <div>
+      <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Selling Price (৳, optional)</label>
+      <input name="selling_price" id="edit-sprice" type="number" step="100" min="0" placeholder="Leave blank for estimated price" class="apple-input w-full px-3.5 py-2.5 tabular" />
     </div>
 
-    <div class="p-3.5 rounded-[14px] bg-[#F5F5F7] text-[12px] text-[#6E6E73] flex items-center justify-between">
-      <span>Auto-calculated estimated price:</span>
-      <strong id="edit-est-val" class="text-[#1D1D1F] tabular">৳0</strong>
+    <div class="p-3.5 rounded-[14px] bg-[#F5F5F7] text-[12px] text-[#6E6E73] space-y-1">
+      <div class="flex justify-between"><span>Live Weight</span><strong id="edit-live-wt" class="text-[#1D1D1F] tabular">-</strong></div>
+      <div class="flex justify-between"><span>Estimated Price</span><strong id="edit-est-val" class="text-[#0071E3] tabular">-</strong></div>
+      <div class="flex justify-between"><span>Health / Availability</span><strong id="edit-derived-status" class="text-[#1D1D1F]">-</strong></div>
     </div>
   </form>
 
   <div class="px-6 py-4 border-t border-black/5 flex items-center justify-between gap-2.5 shrink-0">
     <form method="post" action="/admin/cattle/delete" id="form-delete-cattle">
-      <input type="hidden" name="return_to" value="{{ return_to }}" />
-      <input type="hidden" name="cattle_id" id="delete-cattle-id" />
+      <input type="hidden" name="tag_number" id="delete-tag" />
       <button type="button" id="btn-delete-cattle" class="px-3.5 py-2 rounded-[12px] bg-[#FEE2E2] text-[#B91C1C] font-semibold text-[13px] border-0 cursor-pointer">Delete</button>
     </form>
     <div class="flex items-center gap-2">
@@ -161,75 +211,31 @@
   </div>
 </aside>
 
-<aside id="drawer-weight-health" class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="wh-title">
+<aside id="drawer-add-shed" class="drawer-panel" role="dialog" aria-modal="true">
   <div class="px-6 py-5 border-b border-black/5 flex items-center justify-between shrink-0">
     <div>
-      <h3 id="wh-title" class="text-[17px] font-semibold text-[#1D1D1F]">Weight &amp; Health Log</h3>
-      <p id="wh-sub" class="text-[12.5px] text-[#6E6E73] mt-0.5">Live weight progression &amp; medical history</p>
+      <h3 class="text-[17px] font-semibold text-[#1D1D1F]">Create New Shed</h3>
+      <p class="text-[12.5px] text-[#6E6E73] mt-0.5">Add a shed to the farm</p>
     </div>
-    <button type="button" class="w-8 h-8 rounded-full bg-[#F2F2F7] hover:bg-[#EAEAEF] flex items-center justify-center text-[#6E6E73] border-0 cursor-pointer" data-drawer-close aria-label="Close">✕</button>
+    <button type="button" class="w-8 h-8 rounded-full bg-[#F2F2F7] hover:bg-[#EAEAEF] flex items-center justify-center text-[#6E6E73] border-0 cursor-pointer" data-drawer-close>✕</button>
   </div>
-
-  <div class="p-6 space-y-5 overflow-y-auto flex-1">
-    <div class="space-y-2.5">
-      <h4 class="text-[13.5px] font-semibold text-[#1D1D1F]">Weight Progression</h4>
-      <div id="wh-sparkline" class="rounded-[16px] bg-[#F5F5F7] p-3"></div>
-      <form method="post" action="/admin/cattle/weight-log" class="flex gap-2">
-        <input type="hidden" name="return_to" value="{{ return_to }}" />
-        <input type="hidden" name="cattle_id" id="wh-cattle-id" />
-        <input name="live_weight" id="wh-weight-in" type="number" step="0.5" min="50" required placeholder="Log new weight (kg)" class="apple-input flex-1 px-3.5 py-2 tabular" />
-        <button type="submit" class="btn-primary !py-2">Log Weight</button>
-      </form>
-    </div>
-
-    <div class="space-y-2.5">
-      <h4 class="text-[13.5px] font-semibold text-[#1D1D1F]">Health &amp; Vaccination Records</h4>
-      <div id="wh-health-list" class="space-y-2"></div>
-    </div>
-  </div>
-
-  <div class="px-6 py-4 border-t border-black/5 flex justify-end shrink-0">
-    <button type="button" class="btn-secondary" data-drawer-close>Done</button>
-  </div>
-</aside>
-
-<aside id="drawer-add-shed" class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="add-shed-title">
-  <div class="px-6 py-5 border-b border-black/5 flex items-center justify-between shrink-0">
-    <div>
-      <h3 id="add-shed-title" class="text-[17px] font-semibold text-[#1D1D1F]">Create New Shed</h3>
-      <p class="text-[12.5px] text-[#6E6E73] mt-0.5">Define capacity, block location, and assigned worker</p>
-    </div>
-    <button type="button" class="w-8 h-8 rounded-full bg-[#F2F2F7] hover:bg-[#EAEAEF] flex items-center justify-center text-[#6E6E73] border-0 cursor-pointer" data-drawer-close aria-label="Close">✕</button>
-  </div>
-
   <form id="form-add-shed" method="post" action="/admin/sheds/add" class="p-6 space-y-4 overflow-y-auto flex-1">
-    <input type="hidden" name="return_to" value="{{ return_to }}" />
     <div>
       <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Shed Name</label>
-      <input name="shed_name" required type="text" placeholder="Shed 04 · South Wing" class="apple-input w-full px-3.5 py-2.5" />
-    </div>
-    <div class="grid grid-cols-2 gap-3.5">
-      <div>
-        <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Capacity (head)</label>
-        <input name="capacity" required type="number" min="1" max="100" value="10" class="apple-input w-full px-3.5 py-2.5 tabular" />
-      </div>
-      <div>
-        <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Location</label>
-        <input name="location" required type="text" placeholder="South Block" class="apple-input w-full px-3.5 py-2.5" />
-      </div>
+      <input name="shed_name" required type="text" placeholder="Shed 04 - South Wing" class="apple-input w-full px-3.5 py-2.5" />
     </div>
     <div>
-      <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Assigned Worker</label>
-      <select name="worker_name" class="apple-input w-full px-3.5 py-2.5">
-        <option value="Fahim Hasan">Fahim Hasan</option>
-        <option value="Riaz Uddin">Riaz Uddin</option>
-        <option value="Karim Mia">Karim Mia</option>
-      </select>
+      <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Location</label>
+      <input name="location" required type="text" placeholder="South Block" class="apple-input w-full px-3.5 py-2.5" />
+    </div>
+    <div>
+      <label class="block text-[12px] font-semibold text-[#6E6E73] mb-1">Capacity</label>
+      <input name="capacity" required type="number" min="1" value="10" class="apple-input w-full px-3.5 py-2.5 tabular" />
     </div>
   </form>
-
   <div class="px-6 py-4 border-t border-black/5 flex items-center justify-end gap-2.5 shrink-0">
     <button type="button" class="btn-secondary" data-drawer-close>Cancel</button>
     <button type="submit" form="form-add-shed" class="btn-primary">Create Shed</button>
   </div>
 </aside>
+{% endif %}

@@ -2,9 +2,9 @@
 
 {% macro status_pill(label) %}
   {% set s = (label or "")|lower %}
-  {% if s in ["available", "healthy", "confirmed", "verified", "active"] %}
+  {% if s in ["available", "healthy", "confirmed"] %}
     <span class="pill pill-green">{{ label }}</span>
-  {% elif s in ["reserved", "pending", "needs checkup"] %}
+  {% elif s in ["reserved", "pending", "under treatment", "needs attention"] %}
     <span class="pill pill-amber">{{ label }}</span>
   {% else %}
     <span class="pill pill-red">{{ label }}</span>
@@ -12,13 +12,9 @@
 {% endmacro %}
 
 {% macro cattle_card(c, role="Admin") %}
-<article class="apple-card apple-card-interactive p-5 flex flex-col justify-between gap-4"
-         data-cattle-card
-         data-status="{{ c.availability_status }}"
-         data-health="{{ c.health_status }}"
-         data-search="{{ c.breed }} {{ c.tag_number }} {{ c.shed_name }}">
+<article class="apple-card apple-card-interactive p-5 flex flex-col justify-between gap-4">
   <div class="flex flex-col sm:flex-row items-center sm:items-stretch gap-4">
-    <div class="w-36 h-32 shrink-0 flex items-center justify-center">
+    <div class="w-32 h-28 shrink-0 flex items-center justify-center">
       {{ cattle_avatar(c.breed) }}
     </div>
     <div class="flex-1 w-full flex flex-col justify-between">
@@ -30,39 +26,41 @@
           </div>
           <span class="pill pill-neutral tabular">{{ c.tag_number }}</span>
         </div>
-        <div class="grid grid-cols-2 gap-3 mt-3.5">
+        <div class="grid grid-cols-2 gap-3 mt-3">
           <div>
             <div class="text-[11px] font-medium text-[#86868B]">Live Weight</div>
-            <div class="text-[14.5px] font-bold text-[#1D1D1F] tabular mt-0.5">
-              {{ c.live_weight|int }} kg <span class="text-[11.5px] font-semibold text-[#15803D]">{{ c.weight_gain }}</span>
+            <div class="text-[14px] font-bold text-[#1D1D1F] tabular mt-0.5">
+              {{ c.live_weight|round(1) }} kg
+              <span class="text-[11px] font-semibold text-[#15803D]">{{ c.weight_gain }}</span>
             </div>
           </div>
           <div>
-            <div class="text-[11px] font-medium text-[#86868B]">Selling Price</div>
-            <div class="text-[14.5px] font-bold text-[#1D1D1F] tabular mt-0.5">৳{{ "{:,.0f}".format(c.selling_price) }}</div>
+            <div class="text-[11px] font-medium text-[#86868B]">Est. Price</div>
+            <div class="text-[14px] font-bold text-[#0071E3] tabular mt-0.5">৳{{ "{:,.0f}".format(c.estimated_price) }}</div>
           </div>
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2 mt-3">
+      <div class="flex flex-wrap items-center gap-1.5 mt-3">
         {{ status_pill(c.availability_status) }}
-        {% if c.health_status != "Healthy" %}
-          {{ status_pill(c.health_status) }}
-        {% else %}
-          <span class="text-[11.5px] text-[#6E6E73] tabular">{{ c.age_label }} · {{ c.gender }}</span>
-        {% endif %}
+        {{ status_pill(c.health_status) }}
+        <span class="text-[11.5px] text-[#6E6E73] tabular ml-1">{{ c.age_label }} · {{ c.gender }}</span>
       </div>
     </div>
   </div>
-  <div class="flex items-center gap-2.5 pt-3 border-t border-black/[0.05]">
-    {% if role == "Customer" %}
-      <button type="button" class="btn-secondary flex-1" data-open-customer-detail='{{ c|tojson|forceescape }}'>View Details</button>
-      <button type="button" class="btn-primary flex-1" data-open-reserve='{{ c|tojson|forceescape }}'>Reserve Cattle</button>
-    {% else %}
-      <button type="button" class="btn-secondary flex-1"
-              data-open-wh='{{ c|tojson|forceescape }}'>Weight &amp; Health</button>
-      <button type="button" class="btn-secondary flex-1"
-              data-open-edit='{{ c|tojson|forceescape }}'>Edit Record</button>
-    {% endif %}
+  <div class="flex items-center justify-between gap-2 pt-3 border-t border-black/[0.05]">
+    <div class="text-[12px] text-[#6E6E73] tabular">
+      {% if c.selling_price is not none %}
+        Selling: <strong class="text-[#1D1D1F]">৳{{ "{:,.0f}".format(c.selling_price) }}</strong>
+      {% else %}
+        Selling: <span class="text-[#86868B]">Auto</span>
+      {% endif %}
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" class="btn-secondary !py-1.5 !px-3 !text-[12px]" data-open-history='{{ c|tojson|forceescape }}'>History</button>
+      {% if role == "Admin" %}
+        <button type="button" class="btn-secondary !py-1.5 !px-3 !text-[12px]" data-open-edit='{{ c|tojson|forceescape }}'>Edit</button>
+      {% endif %}
+    </div>
   </div>
 </article>
 {% endmacro %}
