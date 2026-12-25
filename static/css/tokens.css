@@ -1,0 +1,36 @@
+:root {
+  /* Apple HIG neutral cool-gray & pure white surfaces */
+  --bg-page: #F5F5F7;
+  --bg-sidebar: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-inset: #F2F2F7;
+  --bg-inset-hover: #E5E5EA;
+  --bg-track: #E5E5EA;
+
+  /* Apple label inks */
+  --ink-primary: #1D1D1F;
+  --ink-secondary: #6E6E73;
+  --ink-muted: #86868B;
+
+  /* Apple System Blue */
+  --accent: #0071E3;
+  --accent-hover: #0077ED;
+  --accent-soft: rgba(0, 113, 227, 0.10);
+  --accent-ring: rgba(0, 113, 227, 0.28);
+
+  /* Apple System Semantic Colors */
+  --green: #34C759;
+  --green-soft: #E9F8EE;
+  --green-ink: #1B7F3A;
+
+  --amber: #FF9500;
+  --amber-soft: #FFF4E5;
+  --amber-ink: #B25E00;
+
+  --red: #FF3B30;
+  --red-soft: #FFEBEA;
+  --red-ink: #C62828;
+
+  --divider: rgba(0, 0, 0, 0.055);
+  --sidebar-w: 204px;
+}

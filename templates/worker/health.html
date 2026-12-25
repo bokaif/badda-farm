@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% from "macros/ui_components.html" import status_dot %}
+
+{% block content %}
+<div class="space-y-3.5">
+  <div class="flex flex-wrap items-center justify-between gap-2.5">
+    <h1 class="text-[19px] font-bold tracking-tight text-[#1D1D1F]">Health Records</h1>
+    <nav class="seg-tabs">
+      {% for st, label in [("all", "All"), ("attention", "Needs Attention"), ("Healthy", "Healthy")] %}
+        <a href="/worker/health?status={{ st }}" class="seg-tab {{ 'active' if selected_status == st }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+
+  {% if attention_cattle %}
+    <section class="rounded-[14px] bg-[#FFF4E5] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2 text-[12.5px] font-semibold text-[#B25E00]">
+        <span class="status-dot dot-amber"></span>
+        <span>Medical Attention ({{ attention_cattle|length }})</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        {% for c in attention_cattle %}
+          <button type="button" data-pick-health-tag="{{ c.tag_number }}"
+                  class="px-2.5 py-1 rounded-full bg-white text-[11.5px] text-[#1D1D1F] border-0 cursor-pointer hover:bg-[#F5F5F7]">
+            <strong class="tabular">{{ c.tag_number }}</strong> · {{ c.breed }}
+            <span class="text-[#B25E00] ml-0.5">({{ c.status }})</span>
+          </button>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+    <section class="xl:col-span-4 surface p-4 space-y-3">
+      <h2 class="text-[13.5px] font-bold text-[#1D1D1F]">Add Health Record</h2>
+      <form method="post" action="/worker/health" class="space-y-2.5">
+        <div>
+          <label for="health-tag-select" class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Cattle</label>
+          <select id="health-tag-select" name="tag_number" required class="field w-full px-3 py-1.5">
+            {% for c in cattle %}
+              <option value="{{ c.tag_number }}">{{ c.tag_number }} · {{ c.breed }} ({{ c.shed_name }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Type</label>
+            <select name="record_type" required class="field w-full px-3 py-1.5">
+              <option value="Vaccination">Vaccination</option>
+              <option value="Vet Checkup">Vet Checkup</option>
+              <option value="Treatment">Treatment</option>
+              <option value="Intake Check">Intake Check</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Status</label>
+            <select name="status" required class="field w-full px-3 py-1.5">
+              <option value="Healthy">Healthy</option>
+              <option value="Needs Attention">Needs Attention</option>
+              <option value="Under Treatment">Under Treatment</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Notes</label>
+          <textarea name="description" rows="2" required placeholder="Vaccination, symptoms, or treatment" class="field w-full px-3 py-1.5"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Date</label>
+            <input name="record_date" required type="date" value="{{ today_str }}" class="field w-full px-3 py-1.5 tabular" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Next Checkup</label>
+            <input name="next_checkup" type="date" class="field w-full px-3 py-1.5 tabular" />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary w-full !py-2">Save Record</button>
+      </form>
+    </section>
+
+    <section class="xl:col-span-8 surface overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Cattle</th>
+              <th>Details</th>
+              <th>Status</th>
+              <th class="text-right">Next</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+              <tr>
+                <td class="tabular text-[#6E6E73] leading-tight">
+                  <div>{{ r.record_date }}</div>
+                  <div class="text-[10.5px] text-[#86868B]">{{ r.worker_name }}</div>
+                </td>
+                <td class="leading-tight">
+                  <div class="font-semibold text-[#1D1D1F]">{{ r.tag_number }}</div>
+                  <div class="text-[11px] text-[#86868B]">{{ r.breed }}</div>
+                </td>
+                <td class="leading-tight">
+                  <div class="font-medium text-[#1D1D1F]">{{ r.record_type }}</div>
+                  <div class="text-[11.5px] text-[#6E6E73]">{{ r.description }}</div>
+                </td>
+                <td>{{ status_dot(r.status) }}</td>
+                <td class="text-right tabular text-[#6E6E73]">{{ r.next_checkup }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="py-8 text-center text-[#86868B]">No health records found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

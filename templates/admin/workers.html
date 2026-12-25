@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-3.5">
+  <div class="flex flex-wrap items-center justify-between gap-2.5">
+    <h1 class="text-[19px] font-bold tracking-tight text-[#1D1D1F]">Workers <span class="text-[#86868B] font-medium tabular text-[14px] ml-1">{{ workers|length }}</span></h1>
+    <button class="btn-primary" data-modal-open="modal-add-worker">+ Add Worker</button>
+  </div>
+
+  <section class="surface overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Contact</th>
+            <th>Hire Date</th>
+            <th>Salary</th>
+            <th>Assigned Sheds</th>
+            <th class="text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for w in workers %}
+            <tr>
+              <td class="font-semibold text-[#1D1D1F]">{{ w.name }}</td>
+              <td class="leading-tight">
+                <div class="text-[#1D1D1F]">{{ w.email }}</div>
+                <div class="text-[11px] text-[#86868B] tabular">{{ w.phone }}</div>
+              </td>
+              <td class="tabular text-[#6E6E73]">{{ w.hire_date or '-' }}</td>
+              <td class="font-semibold tabular text-[#1D1D1F]">৳{{ "{:,.0f}".format(w.salary) }}</td>
+              <td>
+                <div class="flex flex-wrap gap-1">
+                  {% for sname in w.shed_names %}
+                    <span class="tag-chip">{{ sname }}</span>
+                  {% else %}
+                    <span class="text-[11.5px] text-[#86868B]">None</span>
+                  {% endfor %}
+                </div>
+              </td>
+              <td class="text-right whitespace-nowrap">
+                <button type="button" class="btn-ghost text-[#0071E3] font-semibold" data-open-edit-worker='{{ w|tojson|forceescape }}'>Edit</button>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="py-8 text-center text-[#86868B]">No workers yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block drawers %}
+<div id="modal-add-worker" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="px-5 py-3.5 bg-[#F5F5F7] flex items-center justify-between shrink-0">
+      <h3 class="text-[14.5px] font-bold text-[#1D1D1F]">Add Worker</h3>
+      <button type="button" class="btn-ghost !p-1.5" data-modal-close>✕</button>
+    </div>
+    <form id="form-add-worker" method="post" action="/admin/workers/add" class="p-4 space-y-3 overflow-y-auto flex-1">
+      <div>
+        <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Full Name</label>
+        <input name="name" required type="text" placeholder="Kamrul Islam" class="field w-full px-3 py-1.5" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Email</label>
+          <input name="email" required type="email" placeholder="kamrul@farm.com" class="field w-full px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Phone</label>
+          <input name="phone" required type="tel" placeholder="01711-000009" class="field w-full px-3 py-1.5 tabular" />
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Password</label>
+          <input name="password" required type="password" minlength="6" value="worker123" class="field w-full px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Hire Date</label>
+          <input name="hire_date" required type="date" value="{{ today_str }}" class="field w-full px-3 py-1.5 tabular" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Salary (৳)</label>
+          <input name="salary" required type="number" step="500" min="0" value="16000" class="field w-full px-3 py-1.5 tabular" />
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-semibold text-[#6E6E73]">Assign Sheds</div>
+        <div class="space-y-1.5">
+          {% for s in sheds %}
+            <label class="flex items-center gap-2.5 px-3 py-2 rounded-[10px] bg-[#F5F5F7] hover:bg-[#E5E5EA] cursor-pointer text-[12.5px]">
+              <input type="checkbox" name="shed_ids" value="{{ s.shed_id }}" class="w-4 h-4 accent-[#0071E3]" />
+              <span class="font-medium text-[#1D1D1F]">{{ s.shed_name }}</span>
+              <span class="text-[#86868B] text-[11.5px] ml-auto">{{ s.location or '' }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+    </form>
+    <div class="px-4 py-3 bg-[#F5F5F7] flex justify-end gap-2 shrink-0">
+      <button type="button" class="btn-secondary !bg-white" data-modal-close>Cancel</button>
+      <button type="submit" form="form-add-worker" class="btn-primary">Create Worker</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-edit-worker" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="px-5 py-3.5 bg-[#F5F5F7] flex items-center justify-between shrink-0">
+      <div>
+        <h3 class="text-[14.5px] font-bold text-[#1D1D1F]">Edit Worker</h3>
+        <p id="ew-sub" class="text-[11.5px] text-[#86868B] mt-0.5"></p>
+      </div>
+      <button type="button" class="btn-ghost !p-1.5" data-modal-close>✕</button>
+    </div>
+    <form id="form-edit-worker" method="post" action="/admin/workers/update" class="p-4 space-y-3 overflow-y-auto flex-1">
+      <input type="hidden" name="worker_id" id="ew-id" />
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Full Name</label>
+          <input name="name" id="ew-name" required type="text" class="field w-full px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Phone</label>
+          <input name="phone" id="ew-phone" required type="tel" class="field w-full px-3 py-1.5 tabular" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Hire Date</label>
+          <input name="hire_date" id="ew-hire" required type="date" class="field w-full px-3 py-1.5 tabular" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Salary (৳)</label>
+          <input name="salary" id="ew-salary" required type="number" step="500" min="0" class="field w-full px-3 py-1.5 tabular" />
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-semibold text-[#6E6E73]">Assigned Sheds</div>
+        <div class="space-y-1.5">
+          {% for s in sheds %}
+            <label class="flex items-center gap-2.5 px-3 py-2 rounded-[10px] bg-[#F5F5F7] hover:bg-[#E5E5EA] cursor-pointer text-[12.5px]">
+              <input type="checkbox" name="shed_ids" value="{{ s.shed_id }}" data-ew-shed class="w-4 h-4 accent-[#0071E3]" />
+              <span class="font-medium text-[#1D1D1F]">{{ s.shed_name }}</span>
+              <span class="text-[#86868B] text-[11.5px] ml-auto">{{ s.location or '' }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+    </form>
+    <div class="px-4 py-3 bg-[#F5F5F7] flex items-center justify-between shrink-0">
+      <form method="post" action="/admin/workers/delete" id="form-delete-worker">
+        <input type="hidden" name="worker_id" id="dw-id" />
+        <button type="button" id="btn-delete-worker" class="btn-danger">Delete</button>
+      </form>
+      <div class="flex items-center gap-2">
+        <button type="button" class="btn-secondary !bg-white" data-modal-close>Cancel</button>
+        <button type="submit" form="form-edit-worker" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

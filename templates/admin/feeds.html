@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-3.5">
+  <div class="flex flex-wrap items-center justify-between gap-2.5">
+    <h1 class="text-[19px] font-bold tracking-tight text-[#1D1D1F]">Feed Stock</h1>
+    <button class="btn-primary" data-modal-open="modal-add-feed">+ Add Feed Type</button>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+    <section class="xl:col-span-5 surface overflow-hidden">
+      <div class="px-4 py-2.5 bg-[#FAFAFC] text-[10.5px] font-semibold uppercase tracking-wide text-[#86868B]">
+        Stock Levels
+      </div>
+      <div class="p-3 space-y-2">
+        {% for f in feeds %}
+          <div class="p-3 rounded-[12px] bg-[#F5F5F7] flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-[13px] text-[#1D1D1F]">{{ f.feed_name }}</span>
+              {% if f.is_low %}
+                <span class="status-badge status-amber"><span class="status-dot dot-amber"></span>Low</span>
+              {% else %}
+                <span class="status-badge status-green"><span class="status-dot dot-green"></span>In Stock</span>
+              {% endif %}
+            </div>
+            <form method="post" action="/admin/feeds/update" class="flex items-center gap-2">
+              <input type="hidden" name="feed_id" value="{{ f.feed_id }}" />
+              <div class="relative flex-1">
+                <input name="stock_qty" type="number" step="0.5" min="0" required value="{{ f.stock_qty }}" class="field-white w-full pl-3 pr-11 py-1.5 tabular font-semibold" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11.5px] text-[#86868B]">{{ f.unit }}</span>
+              </div>
+              <button type="submit" class="btn-secondary !bg-white hover:!bg-[#E5E5EA] !py-1.5">Save</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="xl:col-span-7 surface overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Cattle</th>
+              <th>Feed</th>
+              <th>Worker</th>
+              <th class="text-right">Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in logs %}
+              <tr>
+                <td class="tabular text-[#6E6E73] text-[12px]">{{ log.feeding_datetime }}</td>
+                <td><span class="font-semibold text-[#1D1D1F]">{{ log.tag_number }}</span> <span class="text-[#86868B] text-[11.5px] ml-1">{{ log.breed }}</span></td>
+                <td class="text-[#1D1D1F]">{{ log.feed_name }}</td>
+                <td class="text-[#6E6E73]">{{ log.worker_name }}</td>
+                <td class="text-right font-semibold tabular text-[#1D1D1F]">{{ log.quantity }} {{ log.unit }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="py-8 text-center text-[#86868B]">No feeding logs yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block drawers %}
+<div id="modal-add-feed" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal-card !w-[min(380px,100%)]">
+    <div class="px-5 py-3.5 bg-[#F5F5F7] flex items-center justify-between">
+      <h3 class="text-[14.5px] font-bold text-[#1D1D1F]">Add Feed Type</h3>
+      <button type="button" class="btn-ghost !p-1.5" data-modal-close>✕</button>
+    </div>
+    <form id="form-add-feed" method="post" action="/admin/feeds/add" class="p-4 space-y-3">
+      <div>
+        <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Feed Name</label>
+        <input name="feed_name" type="text" required placeholder="Molasses Mix" class="field w-full px-3 py-1.5" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Initial Stock</label>
+          <input name="stock_qty" type="number" step="0.5" min="0" required value="250" class="field w-full px-3 py-1.5 tabular" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Unit</label>
+          <select name="unit" class="field w-full px-3 py-1.5">
+            <option value="kg">kg</option>
+            <option value="bags">bags</option>
+            <option value="liters">liters</option>
+          </select>
+        </div>
+      </div>
+    </form>
+    <div class="px-4 py-3 bg-[#F5F5F7] flex justify-end gap-2">
+      <button type="button" class="btn-secondary !bg-white" data-modal-close>Cancel</button>
+      <button type="submit" form="form-add-feed" class="btn-primary">Add Feed</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

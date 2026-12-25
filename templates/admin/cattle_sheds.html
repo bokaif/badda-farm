@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% from "macros/cattle_avatar.html" import cattle_avatar %}
+{% from "macros/ui_components.html" import status_dot %}
+
+{% block content %}
+<div class="space-y-3.5">
+  <div class="flex flex-wrap items-center justify-between gap-2.5">
+    <h1 class="text-[19px] font-bold tracking-tight text-[#1D1D1F]">Cattle &amp; Sheds</h1>
+    {% if user.role == "Admin" %}
+      <div class="flex items-center gap-2">
+        <button class="btn-secondary" data-modal-open="modal-add-shed">+ New Shed</button>
+        <button class="btn-primary" data-modal-open="modal-add-cattle">+ Add Cattle</button>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Flat Shed Selector Strip -->
+  <div class="flex items-stretch gap-2 overflow-x-auto pb-0.5">
+    <a href="/admin/cattle-sheds?q={{ filters.q }}&breed={{ filters.breed }}&status={{ filters.status }}"
+       class="shed-pill shrink-0 min-w-[108px] {{ 'active' if not filters.shed_id }}">
+      <div class="text-[12px] font-semibold">All Sheds</div>
+      <div class="shed-sub text-[11px] text-[#86868B] tabular mt-0.5">{{ sheds|length }} active</div>
+    </a>
+    {% for s in sheds %}
+      {% set active = (filters.shed_id == (s.shed_id|string)) %}
+      <a href="/admin/cattle-sheds?{% if not active %}shed_id={{ s.shed_id }}&{% endif %}q={{ filters.q }}&breed={{ filters.breed }}&status={{ filters.status }}"
+         class="shed-pill shrink-0 min-w-[172px] {{ 'active' if active }}">
+        <div class="flex items-center justify-between gap-2.5">
+          <span class="text-[12px] font-semibold truncate">{{ s.shed_name }}</span>
+          <span class="shed-sub text-[11px] font-medium text-[#6E6E73] tabular shrink-0">{{ s.occupied }}/{{ s.capacity }}</span>
+        </div>
+        <div class="shed-bar-bg mt-1.5 h-1 rounded-full bg-[#E5E5EA] overflow-hidden">
+          <div style="width: {{ s.occupancy_pct }}%;" class="shed-bar-fg h-full rounded-full bg-[#0071E3]"></div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+
+  <!-- Compact Search & Filter Bar -->
+  <form method="get" action="/admin/cattle-sheds" class="flex flex-wrap items-center justify-between gap-2">
+    <input type="hidden" name="shed_id" value="{{ filters.shed_id }}" />
+    <div class="relative flex-1 min-w-[200px] max-w-[300px]">
+      <svg class="w-3.5 h-3.5 text-[#86868B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input name="q" type="search" value="{{ filters.q }}" placeholder="Search tag or breed..." class="field-white w-full pl-8 pr-3 py-1.5" />
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <select name="breed" class="field-white px-2.5 py-1.5" aria-label="Breed">
+        <option value="">All Breeds</option>
+        {% for b in breeds %}
+          <option value="{{ b }}" {{ 'selected' if filters.breed == b }}>{{ b }}</option>
+        {% endfor %}
+      </select>
+      <select name="status" class="field-white px-2.5 py-1.5" aria-label="Availability">
+        <option value="all" {{ 'selected' if filters.status == 'all' }}>All Status</option>
+        <option value="Available" {{ 'selected' if filters.status == 'Available' }}>Available</option>
+        <option value="Reserved" {{ 'selected' if filters.status == 'Reserved' }}>Reserved</option>
+        <option value="Sold" {{ 'selected' if filters.status == 'Sold' }}>Sold</option>
+      </select>
+      <button type="submit" class="btn-secondary !py-1.5">Apply</button>
+      {% if filters.q or filters.breed or filters.shed_id or filters.status != 'all' %}
+        <a href="/admin/cattle-sheds" class="btn-ghost">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Compact Cattle Table -->
+  <section class="surface overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Cattle</th>
+            <th>Shed</th>
+            <th>Age &amp; Gender</th>
+            <th>Live Weight</th>
+            <th>Selling Price</th>
+            <th>Health</th>
+            <th>Availability</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in cattle %}
+            <tr>
+              <td>
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-[10px] bg-[#F5F5F7] p-0.5 shrink-0 flex items-center justify-center overflow-hidden">
+                    {{ cattle_avatar(c.breed) }}
+                  </div>
+                  <div class="leading-tight">
+                    <div class="font-semibold text-[#1D1D1F]">{{ c.breed }}</div>
+                    <span class="text-[11px] font-medium text-[#86868B] tabular">{{ c.tag_number }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="text-[#6E6E73]">{{ c.shed_name }}</td>
+              <td class="tabular text-[#6E6E73]">{{ c.age_label }} · {{ c.gender }}</td>
+              <td class="font-medium tabular text-[#1D1D1F]">{{ c.live_weight|round(1) }} kg</td>
+              <td class="font-semibold tabular text-[#1D1D1F]">
+                ৳{{ "{:,.0f}".format(c.selling_price if c.selling_price is not none else c.estimated_price) }}
+              </td>
+              <td>{{ status_dot(c.health_status) }}</td>
+              <td>{{ status_dot(c.availability_status) }}</td>
+              <td class="text-right whitespace-nowrap">
+                <button type="button" class="btn-ghost" data-open-history='{{ c|tojson|forceescape }}'>History</button>
+                {% if user.role == "Admin" %}
+                  <button type="button" class="btn-ghost text-[#0071E3] font-semibold" data-open-edit='{{ c|tojson|forceescape }}'>Edit</button>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="8" class="py-8 text-center text-[#86868B]">No cattle match your filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block drawers %}
+  {% include "admin/drawers.html" %}
+{% endblock %}

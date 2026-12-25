@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account - Badda Farm</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/tokens.css?v=6" />
+  <link rel="stylesheet" href="/static/css/app.css?v=6" />
+</head>
+<body class="min-h-screen flex items-center justify-center p-5">
+  <div class="w-full max-w-[360px] space-y-4">
+    <div class="flex flex-col items-center text-center">
+      <span class="w-10 h-10 rounded-[12px] bg-[#0071E3] text-white flex items-center justify-center mb-2.5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 5c0 3 2 5 5 5h6c3 0 5-2 5-5" /><path d="M7 10l1.5 8.5a2 2 0 0 0 2 1.5h3a2 2 0 0 0 2-1.5L17 10" />
+        </svg>
+      </span>
+      <h1 class="text-[19px] font-bold tracking-tight text-[#1D1D1F]">Create Account</h1>
+    </div>
+
+    <div class="surface p-5 space-y-3.5">
+      {% if error %}
+        <div class="p-2.5 rounded-[10px] bg-[#FFEBEA] text-[#C62828] text-[12px] font-medium text-center">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" action="/register" class="space-y-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Full Name</label>
+          <input name="name" type="text" required placeholder="Tanvir Rahman" class="field w-full px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Email</label>
+          <input name="email" type="email" required placeholder="tanvir@email.com" class="field w-full px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Phone</label>
+            <input name="phone" type="tel" required placeholder="017XX-XXXXXX" class="field w-full px-3 py-2 tabular" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">NID Number</label>
+            <input name="nid_number" type="text" placeholder="1992261045821" class="field w-full px-3 py-2 tabular" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Delivery Address</label>
+          <input name="delivery_address" type="text" placeholder="House, Road, Area, Dhaka" class="field w-full px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Password</label>
+          <input name="password" type="password" required minlength="6" placeholder="At least 6 characters" class="field w-full px-3 py-2" />
+        </div>
+        <button type="submit" class="btn-primary w-full !py-2.5 !mt-2">Create Account</button>
+      </form>
+    </div>
+
+    <p class="text-center text-[12px] text-[#86868B]">
+      Already have an account? <a href="/login" class="font-semibold text-[#0071E3] hover:underline no-underline">Sign in</a>
+    </p>
+  </div>
+</body>
+</html>

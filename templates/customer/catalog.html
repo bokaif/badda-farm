@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "macros/cattle_avatar.html" import cattle_avatar %}
+
+{% block customer_content %}
+<div class="space-y-4 pb-12">
+  <div class="flex flex-wrap items-center justify-between gap-2.5">
+    <div class="flex items-baseline gap-2.5">
+      <h1 class="text-[20px] font-bold tracking-tight text-[#1D1D1F]">Available Cattle</h1>
+      <span class="text-[12px] text-[#86868B] tabular">{{ cattle|length }} available</span>
+    </div>
+
+    <form method="get" action="/catalog" class="flex flex-wrap items-center gap-1.5">
+      <input name="q" type="search" value="{{ filters.q }}" placeholder="Search breed or tag..." class="field-white px-3 py-1.5 w-40" />
+      <select name="breed" class="field-white px-2.5 py-1.5" aria-label="Breed">
+        <option value="">All Breeds</option>
+        {% for b in breeds %}
+          <option value="{{ b }}" {{ 'selected' if filters.breed == b }}>{{ b }}</option>
+        {% endfor %}
+      </select>
+      <div class="inline-flex items-center gap-1 rounded-[9px] px-2 py-1 bg-white text-[12px]">
+        <input name="min_weight" type="number" step="10" value="{{ filters.min_weight }}" placeholder="Min" class="w-11 outline-none tabular text-center bg-transparent" />
+        <span class="text-[#86868B]">-</span>
+        <input name="max_weight" type="number" step="10" value="{{ filters.max_weight }}" placeholder="Max" class="w-11 outline-none tabular text-center bg-transparent" />
+        <span class="text-[#86868B] text-[10.5px]">kg</span>
+      </div>
+      <div class="inline-flex items-center gap-1 rounded-[9px] px-2 py-1 bg-white text-[12px]">
+        <input name="min_price" type="number" step="5000" value="{{ filters.min_price }}" placeholder="Min" class="w-14 outline-none tabular text-center bg-transparent" />
+        <span class="text-[#86868B]">-</span>
+        <input name="max_price" type="number" step="5000" value="{{ filters.max_price }}" placeholder="Max" class="w-14 outline-none tabular text-center bg-transparent" />
+        <span class="text-[#86868B] text-[10.5px]">৳</span>
+      </div>
+      <select name="sort" class="field-white px-2.5 py-1.5" aria-label="Sort">
+        <option value="weight_desc" {{ 'selected' if filters.sort == 'weight_desc' }}>Heaviest</option>
+        <option value="price_asc" {{ 'selected' if filters.sort == 'price_asc' }}>Price: Low</option>
+        <option value="price_desc" {{ 'selected' if filters.sort == 'price_desc' }}>Price: High</option>
+      </select>
+      <button type="submit" class="btn-primary !py-1.5">Filter</button>
+      {% if filters.q or filters.breed or filters.min_weight or filters.max_weight or filters.min_price or filters.max_price %}
+        <a href="/catalog" class="btn-ghost">Reset</a>
+      {% endif %}
+    </form>
+  </div>
+
+  {% if not cattle %}
+    <div class="surface p-10 text-center text-[13px] text-[#86868B]">No available cattle match your filters.</div>
+  {% else %}
+    <form method="post" action="/orders/reserve" id="form-multi-reserve">
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+        {% for c in cattle %}
+          <article class="surface p-3 flex flex-col gap-2.5">
+            <div class="relative aspect-[5/4] rounded-[12px] bg-[#F5F5F7] flex items-center justify-center p-2.5 overflow-hidden">
+              <label class="absolute top-2.5 left-2.5 cursor-pointer z-10">
+                <input type="checkbox" name="tag_numbers" value="{{ c.tag_number }}" class="w-4 h-4 accent-[#0071E3] js-reserve-cb" aria-label="Select {{ c.tag_number }}" />
+              </label>
+              <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-white text-[10.5px] font-semibold text-[#6E6E73] tabular">{{ c.tag_number }}</span>
+              {{ cattle_avatar(c.breed) }}
+            </div>
+
+            <div class="px-0.5 space-y-2">
+              <div class="leading-tight">
+                <h3 class="text-[14px] font-bold tracking-tight text-[#1D1D1F] truncate">{{ c.breed }}</h3>
+                <div class="text-[11.5px] text-[#86868B] tabular mt-0.5">{{ c.age_label }} · {{ c.gender }} · {{ c.live_weight|round(1) }} kg</div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span class="text-[15px] font-bold text-[#1D1D1F] tabular">৳{{ "{:,.0f}".format(c.selling_price) }}</span>
+                <button type="submit" name="tag_numbers" value="{{ c.tag_number }}" formnovalidate
+                        class="btn-secondary !py-1 !px-3 !text-[12px] !rounded-full hover:!bg-[#0071E3] hover:!text-white js-single-reserve">
+                  Reserve
+                </button>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </section>
+
+      <div id="floating-reserve-bar" class="floating-bar">
+        <span id="selected-count" class="text-[12.5px] font-medium tabular">0 cows selected</span>
+        <button type="submit" class="px-3.5 py-1 rounded-full bg-[#0071E3] text-white text-[12px] font-semibold border-0 cursor-pointer hover:bg-[#0077ED]">
+          Reserve Selected
+        </button>
+      </div>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

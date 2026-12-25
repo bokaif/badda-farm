@@ -1,0 +1,19 @@
+{% macro cattle_avatar(breed, css_class="") %}
+  {% set b = (breed or "")|lower %}
+  {% if "brahman" in b %}
+    {% set img_src = "/static/img/cattle/brahman.jpg" %}
+  {% elif "friesian" in b or "holstein" in b %}
+    {% set img_src = "/static/img/cattle/friesian.jpg" %}
+  {% elif "golden" in b or "deshi" in b or "tan" in b or "local" in b %}
+    {% set img_src = "/static/img/cattle/deshi.jpg" %}
+  {% elif "angus" in b or "black" in b %}
+    {% set img_src = "/static/img/cattle/angus.jpg" %}
+  {% else %}
+    {% set img_src = "/static/img/cattle/sahiwal.jpg" %}
+  {% endif %}
+  <img src="{{ img_src }}"
+       alt="{{ breed or 'Cattle' }}"
+       loading="lazy"
+       style="object-fit: contain;"
+       class="cattle-iso block h-full w-auto max-w-full max-h-full aspect-square object-contain {{ css_class }}" />
+{% endmacro %}

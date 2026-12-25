@@ -1,0 +1,10 @@
+{% macro status_dot(label) %}
+  {% set s = (label or "")|lower %}
+  {% if s in ["available", "healthy", "confirmed", "verified"] %}
+    <span class="status-badge status-green"><span class="status-dot dot-green"></span>{{ label }}</span>
+  {% elif s in ["reserved", "pending", "under treatment", "needs attention"] %}
+    <span class="status-badge status-amber"><span class="status-dot dot-amber"></span>{{ label }}</span>
+  {% else %}
+    <span class="status-badge status-red"><span class="status-dot dot-red"></span>{{ label }}</span>
+  {% endif %}
+{% endmacro %}

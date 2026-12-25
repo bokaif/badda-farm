@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-3.5">
+  <h1 class="text-[19px] font-bold tracking-tight text-[#1D1D1F]">Weight Logs</h1>
+
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+    <section class="xl:col-span-4 surface p-4 space-y-3">
+      <h2 class="text-[13.5px] font-bold text-[#1D1D1F]">Record Weight</h2>
+      <form method="post" action="/worker/weights" class="space-y-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Cattle</label>
+          <select name="tag_number" required class="field w-full px-3 py-1.5">
+            {% for c in cattle %}
+              <option value="{{ c.tag_number }}" {{ 'selected' if selected_tag == c.tag_number }}>
+                {{ c.tag_number }} · {{ c.breed }} ({{ c.shed_name }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Date</label>
+            <input name="recorded_date" required type="date" value="{{ today_str }}" class="field w-full px-3 py-1.5 tabular" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Weight (kg)</label>
+            <input name="weight" required type="number" step="0.5" min="20" placeholder="525" class="field w-full px-3 py-1.5 tabular" />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary w-full !py-2">Save Reading</button>
+      </form>
+    </section>
+
+    <section class="xl:col-span-8 surface overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Cattle</th>
+              <th>Shed</th>
+              <th>Initial</th>
+              <th>Latest</th>
+              <th>Gain</th>
+              <th class="text-right">Logs</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in summaries %}
+              <tr>
+                <td><span class="font-semibold text-[#1D1D1F]">{{ s.tag_number }}</span> <span class="text-[11.5px] text-[#86868B] ml-1">{{ s.breed }}</span></td>
+                <td class="text-[#6E6E73]">{{ s.shed_name }}</td>
+                <td class="tabular text-[#6E6E73]">{{ s.initial_weight|round(1) }} kg</td>
+                <td class="font-semibold tabular text-[#1D1D1F]">{{ s.live_weight|round(1) }} kg</td>
+                <td class="font-semibold tabular {{ 'text-[#1B7F3A]' if s.gain >= 0 else 'text-[#C62828]' }}">
+                  {{ '+' if s.gain >= 0 else '' }}{{ s.gain }} kg
+                </td>
+                <td class="text-right">
+                  <a href="/worker/weights?tag={{ s.tag_number }}" class="text-[12px] font-semibold text-[#0071E3] hover:underline no-underline tabular">{{ s.readings }}</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="surface overflow-hidden">
+    <div class="px-4 py-2.5 bg-[#FAFAFC] flex items-center justify-between">
+      <span class="text-[10.5px] font-semibold uppercase tracking-wide text-[#86868B]">
+        Reading History{% if selected_tag %} · {{ selected_tag }}{% endif %}
+      </span>
+      {% if selected_tag %}
+        <a href="/worker/weights" class="text-[11.5px] font-semibold text-[#0071E3] hover:underline no-underline">Show all</a>
+      {% endif %}
+    </div>
+    <div class="overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Cattle</th>
+            <th>Logged By</th>
+            <th class="text-right">Weight</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+            <tr>
+              <td class="tabular text-[#6E6E73]">{{ r.recorded_date }}</td>
+              <td><span class="font-semibold text-[#1D1D1F]">{{ r.tag_number }}</span> <span class="text-[11.5px] text-[#86868B] ml-1">{{ r.breed }}</span></td>
+              <td class="text-[#6E6E73]">{{ r.worker_name }}</td>
+              <td class="text-right font-semibold tabular text-[#1D1D1F]">{{ r.weight|round(1) }} kg</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" class="py-8 text-center text-[#86868B]">No weight readings found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

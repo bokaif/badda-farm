@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "macros/ui_components.html" import status_dot %}
+
+{% block content %}
+<div class="space-y-3.5">
+  <div class="flex flex-wrap items-center justify-between gap-2.5">
+    <h1 class="text-[19px] font-bold tracking-tight text-[#1D1D1F]">Orders</h1>
+    <nav class="seg-tabs">
+      {% for st, label in [("all", "All"), ("Reserved", "Reserved"), ("Confirmed", "Confirmed"), ("Cancelled", "Cancelled")] %}
+        <a href="/admin/orders?status={{ st }}" class="seg-tab {{ 'active' if selected_status == st }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+
+  <section class="surface overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Customer</th>
+            <th>Cattle</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th class="text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in orders %}
+            <tr>
+              <td class="tabular leading-tight">
+                <div class="font-semibold text-[#1D1D1F]">#{{ o.order_id }}</div>
+                <div class="text-[11px] text-[#86868B]">{{ o.order_date }}</div>
+              </td>
+              <td class="leading-tight">
+                <div class="font-medium text-[#1D1D1F]">{{ o.customer_name }}</div>
+                <div class="text-[11px] text-[#86868B] tabular">{{ o.customer_phone }}</div>
+              </td>
+              <td>
+                <div class="text-[#1D1D1F]">{{ o.cattle_summary }}</div>
+                {% if o.cattle_count > 1 %}
+                  <div class="text-[11px] text-[#86868B] tabular">{{ o.cattle_count }} cows</div>
+                {% endif %}
+              </td>
+              <td class="font-semibold tabular text-[#1D1D1F]">৳{{ "{:,.0f}".format(o.total_amount) }}</td>
+              <td>{{ status_dot(o.order_status) }}</td>
+              <td class="text-right whitespace-nowrap">
+                {% if o.order_status in ["Reserved", "Pending"] %}
+                  <div class="inline-flex items-center gap-1.5">
+                    <form method="post" action="/admin/orders/resolve">
+                      <input type="hidden" name="order_id" value="{{ o.order_id }}" />
+                      <input type="hidden" name="action" value="confirm" />
+                      <button type="submit" class="btn-primary !py-1 !px-2.5 !text-[11.5px]">Confirm</button>
+                    </form>
+                    <form method="post" action="/admin/orders/resolve">
+                      <input type="hidden" name="order_id" value="{{ o.order_id }}" />
+                      <input type="hidden" name="action" value="cancel" />
+                      <button type="submit" class="btn-secondary !py-1 !px-2.5 !text-[11.5px]">Cancel</button>
+                    </form>
+                  </div>
+                {% else %}
+                  <span class="text-[11.5px] text-[#86868B]">{{ o.order_status }}</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="py-8 text-center text-[#86868B]">No orders found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

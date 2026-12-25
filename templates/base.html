@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ page_title }} - Badda Farm{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/tokens.css?v=6" />
+  <link rel="stylesheet" href="/static/css/app.css?v=6" />
+</head>
+<body>
+  {% if user is defined and user.role == "Customer" %}
+    <header class="store-header">
+      <div class="max-w-[1160px] mx-auto h-full px-4 sm:px-5 flex items-center justify-between gap-4">
+        <a href="/catalog" class="flex items-center gap-2 no-underline">
+          <span class="w-7 h-7 rounded-[8px] bg-[#0071E3] text-white flex items-center justify-center">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 5c0 3 2 5 5 5h6c3 0 5-2 5-5" />
+              <path d="M7 10l1.5 8.5a2 2 0 0 0 2 1.5h3a2 2 0 0 0 2-1.5L17 10" />
+            </svg>
+          </span>
+          <span class="text-[14px] font-semibold tracking-tight text-[#1D1D1F]">Badda Farm</span>
+        </a>
+
+        <nav class="seg-tabs">
+          <a href="/catalog" class="seg-tab {{ 'active' if active_nav == 'customer-catalog' }}">Catalog</a>
+          <a href="/orders" class="seg-tab {{ 'active' if active_nav == 'customer-orders' }}">
+            My Orders{% if orders_count is defined and orders_count %} <span class="tabular text-[#86868B]">({{ orders_count }})</span>{% endif %}
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-3 text-[12px]">
+          <span class="hidden sm:inline font-medium text-[#6E6E73]">{{ user.name }}</span>
+          <a href="/logout" class="text-[#86868B] hover:text-[#C62828] no-underline font-medium">Sign out</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-[1160px] mx-auto px-4 sm:px-5 py-4">
+      {% if error %}
+        <div class="mb-3.5 px-3.5 py-2 rounded-[10px] bg-[#FFEBEA] text-[#C62828] text-[12.5px] font-medium">
+          {{ error }}
+        </div>
+      {% endif %}
+      {% block customer_content %}{% endblock %}
+    </main>
+  {% else %}
+    <div id="mobile-nav-backdrop" class="scrim lg:hidden"></div>
+    <div class="app-shell">
+      {% include "partials/sidebar.html" %}
+      <div class="app-main-col">
+        {% include "partials/topbar.html" %}
+        <main class="px-4 sm:px-6 py-4 max-w-[1200px] w-full mx-auto">
+          {% if error %}
+            <div class="mb-3.5 px-3.5 py-2 rounded-[10px] bg-[#FFEBEA] text-[#C62828] text-[12.5px] font-medium">
+              {{ error }}
+            </div>
+          {% endif %}
+          {% block content %}{% endblock %}
+        </main>
+      </div>
+    </div>
+  {% endif %}
+
+  {% block drawers %}{% endblock %}
+
+  <div id="apple-toast" class="apple-toast" role="status" aria-live="polite">
+    <span class="w-1.5 h-1.5 rounded-full bg-[#34C759]"></span>
+    <span id="apple-toast-text">Done</span>
+  </div>
+
+  <script src="/static/js/ui.js?v=6"></script>
+  {% if toast %}
+    <script>window.addEventListener('DOMContentLoaded', () => window.showToast({{ toast|tojson }}));</script>
+  {% endif %}
+</body>
+</html>

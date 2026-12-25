@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macros/ui_components.html" import status_dot %}
+
+{% block customer_content %}
+<div class="max-w-[740px] mx-auto space-y-3.5">
+  <h1 class="text-[20px] font-bold tracking-tight text-[#1D1D1F]">My Orders</h1>
+
+  {% if not orders %}
+    <div class="surface p-10 text-center space-y-3">
+      <div class="text-[13.5px] text-[#86868B]">You haven't reserved any cattle yet.</div>
+      <a href="/catalog" class="btn-primary">Browse Catalog</a>
+    </div>
+  {% else %}
+    <section class="space-y-2.5">
+      {% for o in orders %}
+        <div class="surface px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2.5">
+              <span class="text-[14px] font-bold text-[#1D1D1F] tabular">Order #{{ o.order_id }}</span>
+              {{ status_dot(o.order_status) }}
+            </div>
+            <div class="text-[13px] text-[#1D1D1F]">{{ o.cattle_summary }}</div>
+            <div class="text-[11.5px] text-[#86868B] tabular">{{ o.order_date }} · {{ o.cattle_count }} {{ 'cow' if o.cattle_count == 1 else 'cows' }}</div>
+          </div>
+          <div class="sm:text-right tabular">
+            <div class="text-[16px] font-bold text-[#1D1D1F]">৳{{ "{:,.0f}".format(o.total_amount) }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-3.5">
+  <div class="flex flex-wrap items-center justify-between gap-2.5">
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="text-[19px] font-bold tracking-tight text-[#1D1D1F]">Pricing &amp; Sales</h1>
+      <nav class="seg-tabs">
+        <a href="/admin/sales?tab=sales" class="seg-tab {{ 'active' if active_tab == 'sales' }}">Sales &amp; Profit</a>
+        <a href="/admin/sales?tab=pricing" class="seg-tab {{ 'active' if active_tab == 'pricing' }}">Live Pricing</a>
+        <a href="/admin/sales?tab=purchases" class="seg-tab {{ 'active' if active_tab == 'purchases' }}">Purchases</a>
+      </nav>
+    </div>
+    <div>
+      {% if active_tab == "pricing" %}
+        <button class="btn-primary" data-modal-open="modal-add-rate">+ Update Rate / kg</button>
+      {% elif active_tab == "purchases" and unpurchased_cattle %}
+        <button class="btn-primary" data-modal-open="modal-add-purchase">+ Record Purchase</button>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if active_tab == "sales" %}
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="surface p-3.5">
+        <div class="text-[10.5px] font-semibold uppercase tracking-wide text-[#86868B]">Confirmed Sales</div>
+        <div class="text-[20px] font-bold text-[#1D1D1F] tabular mt-0.5">{{ pnl.sold_count }}</div>
+      </div>
+      <div class="surface p-3.5">
+        <div class="text-[10.5px] font-semibold uppercase tracking-wide text-[#86868B]">Revenue</div>
+        <div class="text-[20px] font-bold text-[#1D1D1F] tabular mt-0.5">৳{{ "{:,.0f}".format(pnl.total_revenue) }}</div>
+      </div>
+      <div class="surface p-3.5">
+        <div class="text-[10.5px] font-semibold uppercase tracking-wide text-[#86868B]">Purchase Cost</div>
+        <div class="text-[20px] font-bold text-[#6E6E73] tabular mt-0.5">৳{{ "{:,.0f}".format(pnl.total_cost) }}</div>
+      </div>
+      <div class="surface p-3.5">
+        <div class="text-[10.5px] font-semibold uppercase tracking-wide text-[#86868B]">Net Profit</div>
+        <div class="text-[20px] font-bold tabular mt-0.5 {{ 'text-[#1B7F3A]' if pnl.net_profit >= 0 else 'text-[#C62828]' }}">
+          {{ '+' if pnl.net_profit >= 0 else '' }}৳{{ "{:,.0f}".format(pnl.net_profit) }}
+        </div>
+      </div>
+    </section>
+
+    <section class="surface overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Cattle</th>
+              <th>Purchase Cost</th>
+              <th>Selling Price</th>
+              <th class="text-right">Profit / Loss</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in sales %}
+              <tr>
+                <td class="tabular"><span class="font-semibold text-[#1D1D1F]">#{{ s.order_id }}</span> <span class="text-[#86868B] text-[11.5px] ml-1">{{ s.order_date }}</span></td>
+                <td class="text-[#1D1D1F]">{{ s.customer_name }}</td>
+                <td><span class="font-semibold text-[#1D1D1F]">{{ s.tag_number }}</span> <span class="text-[11.5px] text-[#86868B] ml-1">{{ s.breed }}</span></td>
+                <td class="tabular text-[#6E6E73]">৳{{ "{:,.0f}".format(s.purchase_price) }} <span class="text-[11px] text-[#86868B]">({{ s.seller_name }})</span></td>
+                <td class="font-medium tabular text-[#1D1D1F]">৳{{ "{:,.0f}".format(s.selling_price) }}</td>
+                <td class="text-right font-semibold tabular {{ 'text-[#1B7F3A]' if s.profit >= 0 else 'text-[#C62828]' }}">
+                  {{ '+' if s.profit >= 0 else '' }}৳{{ "{:,.0f}".format(s.profit) }}
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6" class="py-8 text-center text-[#86868B]">No confirmed sales yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  {% elif active_tab == "pricing" %}
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+      <section class="xl:col-span-8 surface overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Cattle</th>
+                <th>Weight x Rate</th>
+                <th>Estimated</th>
+                <th>Selling</th>
+                <th class="text-right">Update</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in pricing_cattle %}
+                <tr>
+                  <td><span class="font-semibold text-[#1D1D1F]">{{ c.tag_number }}</span> <span class="text-[11.5px] text-[#86868B] ml-1">{{ c.breed }}</span></td>
+                  <td class="tabular text-[#6E6E73]">{{ c.live_weight|round(1) }} kg x ৳{{ "{:,.0f}".format(c.price_per_kg) }}</td>
+                  <td class="font-semibold tabular text-[#0071E3]">৳{{ "{:,.0f}".format(c.estimated_price) }}</td>
+                  <td class="font-semibold tabular text-[#1D1D1F]">
+                    {% if c.selling_price is not none %}৳{{ "{:,.0f}".format(c.selling_price) }}{% else %}<span class="text-[#86868B]">Auto</span>{% endif %}
+                  </td>
+                  <td class="text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <form method="post" action="/admin/pricing/set-price">
+                        <input type="hidden" name="tag_number" value="{{ c.tag_number }}" />
+                        <input type="hidden" name="selling_price" value="{{ c.estimated_price }}" />
+                        <button type="submit" class="btn-secondary !py-1 !px-2 !text-[11.5px]">Accept Est.</button>
+                      </form>
+                      <form method="post" action="/admin/pricing/set-price" class="inline-flex items-center gap-1">
+                        <input type="hidden" name="tag_number" value="{{ c.tag_number }}" />
+                        <input name="selling_price" type="number" step="500" min="1000" required value="{{ (c.selling_price or c.estimated_price)|int }}" class="field w-24 px-2 py-1 tabular text-[11.5px]" />
+                        <button type="submit" class="btn-primary !py-1 !px-2.5 !text-[11.5px]">Set</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td colspan="5" class="py-8 text-center text-[#86868B]">No available cattle to price.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="xl:col-span-4 surface overflow-hidden">
+        <div class="px-4 py-2.5 bg-[#FAFAFC] text-[10.5px] font-semibold uppercase tracking-wide text-[#86868B]">
+          Rate History
+        </div>
+        <div class="p-3 space-y-1.5">
+          {% for r in rates %}
+            <div class="px-3 py-2 rounded-[10px] {{ 'bg-[#0071E3]/10' if loop.first else 'bg-[#F5F5F7]' }} flex items-center justify-between text-[12.5px]">
+              <span class="font-bold tabular {{ 'text-[#0071E3]' if loop.first else 'text-[#1D1D1F]' }}">৳{{ "{:,.0f}".format(r.price_per_kg) }} / kg</span>
+              <span class="text-[11.5px] text-[#86868B] tabular">{{ r.effective_date }}{% if loop.first %} · Active{% endif %}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </aside>
+    </div>
+
+  {% else %}
+    <section class="surface overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Cattle</th>
+              <th>Seller</th>
+              <th class="text-right">Purchase Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in purchases %}
+              <tr>
+                <td class="tabular text-[#6E6E73]">{{ p.purchase_date }}</td>
+                <td><span class="font-semibold text-[#1D1D1F]">{{ p.tag_number }}</span> <span class="text-[11.5px] text-[#86868B] ml-1">{{ p.breed }}</span></td>
+                <td class="text-[#1D1D1F]">{{ p.seller_name }}</td>
+                <td class="text-right font-semibold tabular text-[#1D1D1F]">৳{{ "{:,.0f}".format(p.purchase_price) }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" class="py-8 text-center text-[#86868B]">No purchases recorded.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block drawers %}
+<div id="modal-add-rate" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal-card !w-[min(380px,100%)]">
+    <div class="px-5 py-3.5 bg-[#F5F5F7] flex items-center justify-between">
+      <h3 class="text-[14.5px] font-bold text-[#1D1D1F]">Update Live-Weight Rate</h3>
+      <button type="button" class="btn-ghost !p-1.5" data-modal-close>✕</button>
+    </div>
+    <form id="form-add-rate" method="post" action="/admin/pricing/add" class="p-4 space-y-3">
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Price / kg (৳)</label>
+          <input name="price_per_kg" required type="number" step="5" min="100" value="{{ (active_rate.price_per_kg or 520)|int }}" class="field w-full px-3 py-1.5 tabular" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Effective Date</label>
+          <input name="effective_date" required type="date" value="{{ today_str }}" class="field w-full px-3 py-1.5 tabular" />
+        </div>
+      </div>
+      <label class="flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] bg-[#F5F5F7] cursor-pointer text-[12.5px]">
+        <input type="checkbox" name="apply_available" value="1" checked class="w-4 h-4 accent-[#0071E3]" />
+        <span class="text-[#1D1D1F] font-medium">Apply to all available cattle</span>
+      </label>
+    </form>
+    <div class="px-4 py-3 bg-[#F5F5F7] flex justify-end gap-2">
+      <button type="button" class="btn-secondary !bg-white" data-modal-close>Cancel</button>
+      <button type="submit" form="form-add-rate" class="btn-primary">Save Rate</button>
+    </div>
+  </div>
+</div>
+
+{% if unpurchased_cattle %}
+<div id="modal-add-purchase" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal-card !w-[min(380px,100%)]">
+    <div class="px-5 py-3.5 bg-[#F5F5F7] flex items-center justify-between">
+      <h3 class="text-[14.5px] font-bold text-[#1D1D1F]">Record Purchase</h3>
+      <button type="button" class="btn-ghost !p-1.5" data-modal-close>✕</button>
+    </div>
+    <form id="form-add-purchase" method="post" action="/admin/purchases/add" class="p-4 space-y-3">
+      <div>
+        <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Cattle</label>
+        <select name="tag_number" required class="field w-full px-3 py-1.5">
+          {% for c in unpurchased_cattle %}
+            <option value="{{ c.tag_number }}">{{ c.tag_number }} · {{ c.breed }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Seller Name</label>
+        <input name="seller_name" required type="text" placeholder="Sirajganj Haat" class="field w-full px-3 py-1.5" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Purchase Date</label>
+          <input name="purchase_date" required type="date" value="{{ today_str }}" class="field w-full px-3 py-1.5 tabular" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Price (৳)</label>
+          <input name="purchase_price" required type="number" step="500" min="1000" value="180000" class="field w-full px-3 py-1.5 tabular" />
+        </div>
+      </div>
+    </form>
+    <div class="px-4 py-3 bg-[#F5F5F7] flex justify-end gap-2">
+      <button type="button" class="btn-secondary !bg-white" data-modal-close>Cancel</button>
+      <button type="submit" form="form-add-purchase" class="btn-primary">Save</button>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
